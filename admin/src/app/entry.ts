@@ -10,15 +10,15 @@ import { createPinia } from "pinia";
 import App from "./App.vue";
 import router from "./router";
 import { queryClient } from "./config/query";
-import { startMockServer } from "./integrations/mirage";
+import { startMocks } from "./integrations/mocks";
 import { initTheme } from "@/modules/Theme";
 
 async function bootstrap(): Promise<void> {
   // тема ставится на <html> до первой отрисовки — без вспышки
   initTheme();
 
-  // Mirage поднимается до mount'а, чтобы перехватить самый первый запрос
-  await startMockServer();
+  // MSW поднимается до mount'а, чтобы перехватить самый первый запрос
+  await startMocks();
 
   const app = createApp(App);
   app.use(createPinia());

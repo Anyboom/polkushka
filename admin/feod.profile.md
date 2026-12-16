@@ -34,6 +34,6 @@ feod-profile: 1
 - shadcn-vue живёт в `modules/Ui`; компоненты адаптированы под токены `tokens.css`
   (мост — `app/styles/shadcn.css`), тема через `data-theme` на `<html>`.
 - Сервер-стейт — TanStack Query (`app/config/query.ts`), клиентский UI-стейт — Pinia
-  (store внутри своего доменного модуля). Серверные данные в Pinia не дублируются.
-- Мок-бэкенд — Mirage JS (`app/integrations/`), поднимается до mount'а, только в dev.
+  (store внутри своего доменного модуля). Серверные данные в Pinia не дублируются.- Мок-бэкенд — MSW (Mock Service Worker, `app/integrations/mock-worker/`), поднимается
+  до mount'а, только в dev; service worker — `public/mockServiceWorker.js`.
 - HTTP-клиент — ofetch, единый инстанс в `common/api/http.ts` (baseURL `/api`).
