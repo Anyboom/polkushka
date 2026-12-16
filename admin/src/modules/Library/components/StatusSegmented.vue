@@ -1,0 +1,45 @@
+<script setup lang="ts">
+/** Сегментированный фильтр по статусу (segmented.wrap) со счётчиками — как в демо. */
+import { ITEM_STATUS } from "@/common/constants/media";
+import { fInt } from "@/common/utilities/format";
+
+import type { StatusFilter } from "../types/library.types";
+
+const props = defineProps<{
+  status: StatusFilter;
+  allCount: number;
+  statusCounts: Record<string, number>;
+}>();
+
+const emit = defineEmits<{
+  (e: "select", status: StatusFilter): void;
+}>();
+
+/** Порядок кнопок — как в демо viewLibrary */
+const SEGMENTS: { key: StatusFilter; label: string }[] = [
+  { key: "all", label: "Все" },
+  { key: "doing", label: ITEM_STATUS.doing.label },
+  { key: "todo", label: ITEM_STATUS.todo.label },
+  { key: "done", label: ITEM_STATUS.done.label },
+  { key: "paused", label: ITEM_STATUS.paused.label },
+  { key: "dropped", label: ITEM_STATUS.dropped.label },
+];
+
+function countOf(key: StatusFilter): number {
+  return key === "all" ? props.allCount : (props.statusCounts[key] ?? 0);
+}
+</script>
+
+<template>
+  <div class="segmented wrap" role="group" aria-label="Фильтр по статусу">
+    <button
+      v-for="s in SEGMENTS"
+      :key="s.key"
+      type="button"
+      :aria-pressed="status === s.key"
+      @click="emit('select', s.key)"
+    >
+      {{ s.label }} {{ fInt(countOf(s.key)) }}
+    </button>
+  </div>
+</template>

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Sdju/feod/master/packages/config/src/modules/ProjectConfig/feod.schema.json",
+  "srcRoot": "src",
+  "aliasPrefix": "@",
+  "aliasRoot": "src",
+  "layerDirs": {
+    "app": "app",
+    "pages": "pages",
+    "modules": "modules",
+    "common": "common",
+    "global": "globals"
+  },
+  "common": { "maxDepth": 1 },
+  "modulePages": true
+}
