@@ -1,0 +1,17 @@
+{
+  "name": "polkushka",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "simple-git-hooks": "^2.14.0"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "cd admin && bunx lint-staged",
+    "commit-msg": "bunx commitlint --edit $1"
+  }
+}
