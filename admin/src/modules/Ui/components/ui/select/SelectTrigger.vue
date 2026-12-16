@@ -28,7 +28,7 @@ const forwardedProps = useForwardProps(delegatedProps);
     "
   >
     <slot />
-    <!-- стрелка как у нативного select.input в polka.css: 13px, цвет var(--faint) -->
+    <!-- стрелка нативного селекта «Полкушки»: 13px, цвет var(--faint) -->
     <SelectIcon as-child>
       <ChevronDown class="size-[13px] shrink-0 text-[var(--faint)]" />
     </SelectIcon>

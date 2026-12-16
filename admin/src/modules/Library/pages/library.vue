@@ -7,7 +7,7 @@ import { useRoute, useRouter } from "vue-router";
 import { MEDIA_TYPES, ITEM_STATUS } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
-import { Button, UiIcon } from "@/modules/Ui";
+import { Button, UiCardLink, UiEmpty, UiIcon, UiPanel } from "@/modules/Ui";
 
 import CountCards from "../components/CountCards.vue";
 import LibraryTable from "../components/LibraryTable.vue";
@@ -67,10 +67,10 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
 </script>
 
 <template>
-  <div class="title-row">
+  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
     <div>
-      <h1>Библиотека</h1>
-      <p class="sub">Книги, сериалы, фильмы и игры на одной полке</p>
+      <h1 class="text-title font-semibold tracking-[-0.01em]">Библиотека</h1>
+      <p class="mt-1 text-soft">Книги, сериалы, фильмы и игры на одной полке</p>
     </div>
     <Button @click="addOpen = true"><UiIcon name="plus" />Добавить</Button>
   </div>
@@ -86,13 +86,10 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
     />
   </LibraryTools>
 
-  <section class="panel">
-    <header>
-      <h2>{{ panelTitle }}</h2>
-      <span class="meta num"
-        >показано {{ fInt(filtered.length) }} из {{ fInt(stats.counts.all) }}</span
-      >
-    </header>
+  <UiPanel
+    :title="panelTitle"
+    :meta="`показано ${fInt(filtered.length)} из ${fInt(stats.counts.all)}`"
+  >
     <LibraryTable
       v-if="filtered.length"
       :items="filtered"
@@ -100,14 +97,14 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
       @open="openItem"
       @sort="onSort"
     />
-    <div v-if="filtered.length" class="total-line">
+    <div v-if="filtered.length" class="num px-2 pt-2.5 text-sm text-faint">
       Сортировка: {{ sortLine }} · нажмите на заголовок колонки, чтобы изменить
     </div>
-    <div v-if="!filtered.length" class="empty">
-      Под фильтры ничего не попало.
-      <button type="button" class="card-link" @click="resetFilters">Сбросить фильтры</button>
-    </div>
-  </section>
+    <UiEmpty v-if="!filtered.length" class="gap-1.5">
+      <span>Под фильтры ничего не попало.</span>
+      <UiCardLink @click="resetFilters">Сбросить фильтры</UiCardLink>
+    </UiEmpty>
+  </UiPanel>
 
   <AddItemDialog v-model:open="addOpen" />
 </template>

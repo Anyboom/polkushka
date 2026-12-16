@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /** Инструменты библиотеки: поиск (q через v-model наверх), статусы,
  *  Экспорт/Импорт JSON. Экспорт — текущий список из кэша; импорт —
- *  FileReader + POST каждого элемента (как в демо, но через API). */
-import { UiIcon } from "@/modules/Ui";
+ *  FileReader + POST каждого элемента (как в демо, но через API).
+ *  Синхронизацию q с route.query.q (и топбаром) держит страница. */
+import { Button, UiSearch } from "@/modules/Ui";
 
 import { isExportPayload } from "../api/libraryApi";
 import { useImportItems, useItems } from "../composables/useLibrary";
@@ -14,6 +15,10 @@ defineProps<{
 const emit = defineEmits<{
   (e: "update:q", value: string): void;
 }>();
+
+function onQ(value: string | number) {
+  emit("update:q", String(value));
+}
 
 const importItems = useImportItems();
 const itemsQuery = useItems();
@@ -51,23 +56,21 @@ function onFileChange(e: Event) {
 </script>
 
 <template>
-  <div class="lib-tools">
-    <label class="search">
-      <UiIcon name="search" />
-      <input
-        type="search"
-        placeholder="Название, автор, жанр…"
-        aria-label="Поиск в библиотеке"
-        :value="q"
-        @input="emit('update:q', ($event.target as HTMLInputElement).value)"
-      />
-    </label>
+  <div class="my-4 flex flex-wrap items-center gap-2.5">
+    <UiSearch
+      :model-value="q"
+      placeholder="Название, автор, жанр…"
+      aria-label="Поиск в библиотеке"
+      class="w-[min(360px,100%)] max-phone:w-full"
+      @update:model-value="onQ"
+    />
     <slot />
-    <span class="spacer"></span>
-    <button type="button" class="btn ghost" @click="exportJson">Экспорт</button>
-    <label class="btn ghost" style="cursor: pointer">
-      Импорт
-      <input type="file" accept="application/json" hidden @change="onFileChange" />
+    <Button type="button" variant="ghost" class="ml-auto max-phone:hidden" @click="exportJson">
+      Экспорт
+    </Button>
+    <label class="max-phone:hidden">
+      <input type="file" accept="application/json" class="hidden" @change="onFileChange" />
+      <Button variant="ghost" as="span" class="cursor-pointer">Импорт</Button>
     </label>
   </div>
 </template>

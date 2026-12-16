@@ -2,7 +2,7 @@
  * Порт примитивов charts.js ванильного демо (tasteskill) — только то, что нужно
  * пяти графикам «Полкушки» (bars, line, ring, barList, plan): тики, оси,
  * измерение текста, SVG-рамка, tooltip. Цвета берутся исключительно из
- * CSS-переменных контейнера (tokens.css) через getComputedStyle — как в оригинале.
+ * CSS-переменных контейнера (tailwind.css) через getComputedStyle — как в оригинале.
  * Числовые константы (отступы, шрифты 11/12px, ширники) — перенесены из charts.js.
  */
 
@@ -21,7 +21,7 @@ export function padTop(rows: number): number {
 
 export type SvgAttrs = Record<string, string | number | null | undefined>;
 
-/** Значение CSS-переменной контейнера (цвета — только из tokens.css). */
+/** Значение CSS-переменной контейнера (цвета — только из tailwind.css). */
 export function cssVar(el: HTMLElement, name: string, fallback = ""): string {
   return getComputedStyle(el).getPropertyValue(name).trim() || fallback;
 }

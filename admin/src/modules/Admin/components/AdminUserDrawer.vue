@@ -2,12 +2,27 @@
 /** Drawer «Карточка» пользователя — порт fillDrawer/openDrawer/closeDrawer демо.
  *  Данные — useAdminUser по открытому id (query перезагружается после мутаций,
  *  так как usePatchUser/useClearShelf обновляют detail и инвалидируют список).
- *  Открытие/закрытие — двухфазные классы, чтобы работала анимация transform. */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+ *  Контейнер — shadcn Sheet (side=right): scrim, Esc и закрытие по клику мимо —
+ *  внутри самого Sheet, ручной анимации больше нет. */
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { ITEM_STATUS, MEDIA_TYPES } from "@/common/constants/media";
+import { MEDIA_TYPES } from "@/common/constants/media";
 import { daysAgo, fDec, fInt, shortDate } from "@/common/utilities/format";
-import { UiCover, UiIcon } from "@/modules/Ui";
+import {
+  Button,
+  Input,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  UiAvatar,
+  UiCover,
+  UiEmpty,
+  UiKpi,
+  UiKpiStrip,
+  UiPill,
+} from "@/modules/Ui";
 
 import {
   adminUserStats,
@@ -38,39 +53,10 @@ const shares = computed(() => sharesQuery.data.value ?? []);
 
 const stats = computed(() => (user.value ? adminUserStats(user.value) : null));
 
-/* ---------- открытие/закрытие с анимацией (порт openDrawer/closeDrawer) ---------- */
-const CLOSE_MS = 200;
-
-const mounted = ref(false);
-const openClass = ref(false);
-
-watch(
-  () => props.userId,
-  async (id) => {
-    if (id) {
-      mounted.value = true;
-      await nextTick();
-      requestAnimationFrame(() => {
-        openClass.value = true;
-      });
-    } else {
-      openClass.value = false;
-      window.setTimeout(() => {
-        mounted.value = false;
-      }, CLOSE_MS);
-    }
-  },
-);
-
-/* Esc закрывает drawer, пока он открыт */
-function onKeydown(e: KeyboardEvent): void {
-  if (e.key === "Escape") emit("close");
+/** Закрытие шлёт только Sheet (scrim/Esc/кнопка) — наружу это событие close. */
+function onOpenChange(open: boolean): void {
+  if (!open) emit("close");
 }
-watch(mounted, (on) => {
-  if (on) document.addEventListener("keydown", onKeydown);
-  else document.removeEventListener("keydown", onKeydown);
-});
-onBeforeUnmount(() => document.removeEventListener("keydown", onKeydown));
 
 /* ---------- мутации ---------- */
 const patchUser = usePatchUser();
@@ -146,171 +132,141 @@ watch(
 </script>
 
 <template>
-  <div v-if="mounted" class="drawer-scrim" :class="{ on: openClass }" @click="emit('close')"></div>
+  <Sheet :open="userId !== null" @update:open="onOpenChange">
+    <SheetContent side="right" class="p-5 pb-7" aria-label="Карточка пользователя">
+      <SheetHeader class="p-0">
+        <SheetTitle class="text-section font-semibold">Карточка</SheetTitle>
+        <SheetDescription class="sr-only">Карточка пользователя</SheetDescription>
+      </SheetHeader>
 
-  <aside
-    v-if="mounted"
-    class="drawer"
-    :class="{ open: openClass }"
-    aria-label="Карточка пользователя"
-  >
-    <header style="display: flex; align-items: center; gap: 12px; margin-bottom: var(--sp-4)">
-      <b style="font-size: var(--fs-section); font-weight: 600">Карточка</b>
-      <span class="spacer" style="flex: 1"></span>
-      <button type="button" class="icon-btn" aria-label="Закрыть" @click="emit('close')">
-        <UiIcon name="x" />
-      </button>
-    </header>
+      <p v-if="!user || !stats" class="text-sm text-faint">Загрузка…</p>
 
-    <p v-if="!user || !stats" class="hint">Загрузка…</p>
-
-    <template v-else>
-      <div style="display: flex; gap: 12px; align-items: center">
-        <span
-          class="ava"
-          style="
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: var(--pill-acc-bg);
-            color: var(--pill-acc-ink);
-            display: grid;
-            place-content: center;
-            font-size: 16px;
-            font-weight: 600;
-          "
-          >{{ user.name[0] }}</span
-        >
-        <div>
-          <b style="font-size: var(--fs-section); font-weight: 600">{{ user.name }}</b>
-          <div style="color: var(--faint); font-size: var(--fs-xs); margin-top: 2px">
-            {{ user.username }} · {{ user.email }}
+      <template v-else>
+        <div class="flex items-center gap-3">
+          <UiAvatar :name="user.name" class="h-11 w-11 text-base" />
+          <div class="min-w-0">
+            <b class="text-section font-semibold">{{ user.name }}</b>
+            <div class="mt-0.5 text-xs text-faint">{{ user.username }} · {{ user.email }}</div>
+          </div>
+          <div class="ml-auto grid justify-items-end gap-1.5">
+            <span
+              v-if="user.role === 'admin'"
+              class="inline-flex h-[22px] items-center whitespace-nowrap rounded-full bg-acc-bg px-2 text-sm font-medium text-acc-ink"
+              >Админ</span
+            >
+            <span
+              v-if="user.banned"
+              class="inline-flex h-[22px] items-center whitespace-nowrap rounded-full bg-neg-bg px-2 text-sm font-medium text-neg-ink"
+              >Заблокирован</span
+            >
           </div>
         </div>
-        <div style="margin-left: auto; display: grid; gap: 6px; justify-items: end">
-          <span v-if="user.role === 'admin'" class="pill acc">Админ</span>
-          <span v-if="user.banned" class="pill neg">Заблокирован</span>
-        </div>
-      </div>
 
-      <div class="kpis" style="margin: var(--sp-4) 0">
-        <div class="kpi">
-          <div class="kpi-label">Позиций</div>
-          <div class="kpi-value">{{ fInt(stats.all) }}</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">В работе</div>
-          <div class="kpi-value">{{ fInt(stats.doing) }}</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Завершено</div>
-          <div class="kpi-value">{{ fInt(stats.done) }}</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Оценка</div>
-          <div class="kpi-value">{{ stats.avg == null ? "—" : fDec(stats.avg) }}</div>
-          <div class="kpi-cap">из 5</div>
-        </div>
-      </div>
+        <UiKpiStrip>
+          <UiKpi label="Позиций">{{ fInt(stats.all) }}</UiKpi>
+          <UiKpi label="В работе">{{ fInt(stats.doing) }}</UiKpi>
+          <UiKpi label="Завершено">{{ fInt(stats.done) }}</UiKpi>
+          <UiKpi label="Оценка" cap="из 5">{{ stats.avg == null ? "—" : fDec(stats.avg) }}</UiKpi>
+        </UiKpiStrip>
 
-      <div class="kv">
-        <span>Регистрация</span><b class="num">{{ shortDate(user.registered) }}</b>
-      </div>
-      <div class="kv">
-        <span>Был(а) на сайте</span><b class="num">{{ daysAgo(user.lastSeen) }}</b>
-      </div>
+        <div>
+          <div class="flex justify-between gap-3 py-[7px] text-sm">
+            <span class="text-faint">Регистрация</span>
+            <b class="num text-right font-medium">{{ shortDate(user.registered) }}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+            <span class="text-faint">Был(а) на сайте</span>
+            <b class="num text-right font-medium">{{ daysAgo(user.lastSeen) }}</b>
+          </div>
+        </div>
 
-      <h3 style="font-size: var(--fs-body); font-weight: 600; margin: var(--sp-4) 0 var(--sp-2)">
-        Полка — {{ fInt(stats.all) }}
-      </h3>
-      <div style="max-height: 260px; overflow: auto; display: grid; gap: 2px">
-        <div
-          v-for="i in user.items"
-          :key="i.id"
-          class="row"
-          style="min-height: 44px; padding: 4px 0"
-        >
-          <UiCover :item="i" size="s" />
-          <span class="who">
-            <b style="font-weight: 500; font-size: 13px">{{ i.title }}</b>
-            <span>
-              {{ MEDIA_TYPES[i.type].one.toLowerCase() }} · {{ fInt(i.progress) }}/{{
-                fInt(i.total)
-              }}
-              {{ MEDIA_TYPES[i.type].unit }}
+        <h3 class="text-base font-semibold">Полка — {{ fInt(stats.all) }}</h3>
+        <div class="grid max-h-[260px] gap-0.5 overflow-auto">
+          <div v-for="i in user.items" :key="i.id" class="flex min-h-11 items-center gap-3 py-1">
+            <UiCover :item="i" size="s" />
+            <span class="grid min-w-0 gap-px">
+              <b class="truncate text-[13px] font-medium">{{ i.title }}</b>
+              <span class="truncate text-xs text-faint">
+                {{ MEDIA_TYPES[i.type].one.toLowerCase() }} · {{ fInt(i.progress) }}/{{
+                  fInt(i.total)
+                }}
+                {{ MEDIA_TYPES[i.type].unit }}
+              </span>
             </span>
-          </span>
-          <span class="pill" :class="ITEM_STATUS[i.status].pill || undefined">
-            {{ ITEM_STATUS[i.status].label }}
-          </span>
+            <UiPill :status="i.status" class="ml-auto" />
+          </div>
+          <UiEmpty v-if="!user.items.length">Полка пуста</UiEmpty>
         </div>
-        <div v-if="!user.items.length" class="empty">Полка пуста</div>
-      </div>
 
-      <h3 style="font-size: var(--fs-body); font-weight: 600; margin: var(--sp-4) 0 var(--sp-2)">
-        Действия
-      </h3>
-      <div style="display: grid; gap: 8px">
-        <ConfirmButton
-          v-if="user.banned"
-          class="btn"
-          label="Разблокировать"
-          armed-label="Точно разблокировать? Нажмите ещё раз"
-          @confirm="unban"
-        />
-        <p v-if="user.banned" class="hint">Причина блокировки: {{ user.bannedReason || "—" }}</p>
-        <button v-else type="button" class="btn" @click="ban">Заблокировать</button>
-
-        <button
-          v-if="user.role === 'admin'"
-          type="button"
-          class="btn"
-          :disabled="!canDemote(user)"
-          :title="canDemote(user) ? undefined : 'Нельзя снять с основного админа'"
-          @click="setRole('user')"
-        >
-          Снять права админа
-        </button>
-        <button v-else type="button" class="btn" @click="setRole('admin')">Сделать админом</button>
-
-        <ConfirmButton
-          class="btn"
-          :label="`Очистить полку (${fInt(stats.all)})`"
-          armed-label="Точно очистить? Нажмите ещё раз"
-          @confirm="clearShelf.mutate(user.id)"
-        />
-
-        <button
-          type="button"
-          class="btn"
-          :disabled="!shareCode"
-          :title="shareCode ? undefined : 'Пользователь не публиковал профиль'"
-          @click="openPublicProfile"
-        >
-          Открыть публичный профиль
-        </button>
-
-        <button type="button" class="danger-text" style="text-align: left" @click="askDelete">
-          Удалить аккаунт навсегда
-        </button>
-        <div v-if="deleteZone" style="display: grid; gap: 8px">
-          <input
-            v-model="deleteName"
-            class="input"
-            :placeholder="`Введите «${user.name}» для подтверждения`"
-            aria-label="Подтверждение удаления"
-            :style="deleteMismatch ? { borderColor: 'var(--negative)' } : undefined"
+        <h3 class="text-base font-semibold">Действия</h3>
+        <div class="grid gap-2">
+          <ConfirmButton
+            v-if="user.banned"
+            label="Разблокировать"
+            armed-label="Точно разблокировать? Нажмите ещё раз"
+            @confirm="unban"
           />
+          <p v-if="user.banned" class="text-sm text-faint">
+            Причина блокировки: {{ user.bannedReason || "—" }}
+          </p>
+          <Button v-else type="button" variant="secondary" @click="ban">Заблокировать</Button>
+
+          <Button
+            v-if="user.role === 'admin'"
+            type="button"
+            variant="secondary"
+            :disabled="!canDemote(user)"
+            :title="canDemote(user) ? undefined : 'Нельзя снять с основного админа'"
+            @click="setRole('user')"
+          >
+            Снять права админа
+          </Button>
+          <Button v-else type="button" variant="secondary" @click="setRole('admin')">
+            Сделать админом
+          </Button>
+
+          <ConfirmButton
+            :label="`Очистить полку (${fInt(stats.all)})`"
+            armed-label="Точно очистить? Нажмите ещё раз"
+            @confirm="clearShelf.mutate(user.id)"
+          />
+
+          <Button
+            type="button"
+            variant="secondary"
+            :disabled="!shareCode"
+            :title="shareCode ? undefined : 'Пользователь не публиковал профиль'"
+            @click="openPublicProfile"
+          >
+            Открыть публичный профиль
+          </Button>
+
           <button
             type="button"
-            class="btn"
-            :style="{ borderColor: 'var(--negative)', color: 'var(--negative)' }"
-            @click="confirmDelete"
+            class="cursor-pointer border-0 bg-transparent p-0 text-left text-sm text-negative hover:underline"
+            @click="askDelete"
           >
-            Удалить
+            Удалить аккаунт навсегда
           </button>
+          <div v-if="deleteZone" class="grid gap-2">
+            <Input
+              :model-value="deleteName"
+              :placeholder="`Введите «${user.name}» для подтверждения`"
+              aria-label="Подтверждение удаления"
+              :class="deleteMismatch ? 'border-negative' : ''"
+              @update:model-value="(v: unknown) => (deleteName = String(v))"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              class="border-negative text-negative"
+              @click="confirmDelete"
+            >
+              Удалить
+            </Button>
+          </div>
         </div>
-      </div>
-    </template>
-  </aside>
+      </template>
+    </SheetContent>
+  </Sheet>
 </template>

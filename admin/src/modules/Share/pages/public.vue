@@ -6,7 +6,7 @@ import { useRoute } from "vue-router";
 
 import { fInt, shortDate } from "@/common/utilities/format";
 import { statsAll } from "@/modules/Library";
-import { UiIcon } from "@/modules/Ui";
+import { UiEmpty, UiIcon, UiPanel } from "@/modules/Ui";
 
 import PublicProfileView from "../components/PublicProfileView.vue";
 import { useShareSnapshot } from "../composables/useShare";
@@ -26,28 +26,38 @@ watchEffect(() => {
 
 <template>
   <template v-if="data">
-    <header class="pub-head">
-      <div class="brand"><UiIcon name="brand" /><b>Полкушка</b></div>
-      <h1>{{ data.name }}</h1>
-      <p class="sub">
+    <header class="mb-5">
+      <div class="mb-[26px] flex items-center gap-2.5">
+        <UiIcon name="brand" class="text-[22px]" />
+        <b class="text-sm font-semibold text-soft">Полкушка</b>
+      </div>
+      <h1 class="text-display font-semibold tracking-[-0.01em] max-narrow:text-2xl">
+        {{ data.name }}
+      </h1>
+      <p class="mt-1.5 text-soft">
         Личная полка · {{ fInt(count) }} позиций · снимок от {{ shortDate(data.createdAt) }} · для
         свежих данных попросите новую ссылку
       </p>
     </header>
 
-    <PublicProfileView :list="data.list" :show-todo="data.showTodo" heading="к моменту ссылки" />
+    <PublicProfileView
+      :list="data.list"
+      :show-todo="data.showTodo"
+      heading="к моменту ссылки"
+      pub
+    />
 
-    <section class="panel" style="margin-top: var(--gap)">
-      <div class="data-row">
-        <p style="font-size: var(--fs-small); max-width: 60ch">
+    <UiPanel class="mt-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-6">
+        <p class="max-w-[60ch] text-sm">
           Это снимок, а не живой сайт: полка заморожена на момент ссылки. Свою Полкушку собирают так
           же — это статичная страница без регистрации.
         </p>
       </div>
-    </section>
+    </UiPanel>
   </template>
 
-  <div v-else-if="isError" class="empty">
+  <UiEmpty v-else-if="isError">
     Ссылка повреждена или устарела — попросите свежую ссылку из «Публичного профиля» Полкушки.
-  </div>
+  </UiEmpty>
 </template>

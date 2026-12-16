@@ -14,7 +14,7 @@ const props = withDefaults(
     item: CoverItem;
     /** "" — авторазмер по контейнеру (полка), s/m — монограмма, l/xl — названием. */
     size?: CoverSize;
-    /** true — обложка-кнопка (.coverlink), по клику — событие open. */
+    /** true — обложка-кнопка, по клику — событие open. */
     link?: boolean;
   }>(),
   { size: "", link: false },
@@ -22,7 +22,7 @@ const props = withDefaults(
 
 defineEmits<{ (e: "open"): void }>();
 
-/** Количество токенов обложки в tokens.css: --cover-1 … --cover-8. */
+/** Количество токенов обложки: --cover-1 … --cover-8. */
 const COVER_COUNT = 8;
 
 /** Хэш строк из демо app.js — детерминированный выбор цвета корешка. */
@@ -51,22 +51,49 @@ const mono = computed(() =>
     .join("")
     .toUpperCase(),
 );
+
+/** Размерные классы корешка (порт .cover.s/.m/.l/.xl из прежней системы). */
+const sizeClass = computed(() => {
+  switch (props.size) {
+    case "s":
+      return "w-9 p-1.5";
+    case "m":
+      return "w-11 p-[7px]";
+    case "l":
+      return "w-[120px] p-2.5";
+    case "xl":
+      return "w-[132px] p-[11px]";
+    default:
+      return "";
+  }
+});
 </script>
 
 <template>
   <component
     :is="link ? 'button' : 'span'"
     :type="link ? 'button' : undefined"
-    :class="link && 'coverlink'"
+    :class="
+      link &&
+      'block rounded-cover text-left focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2'
+    "
     :aria-label="link ? `Открыть: ${item.title}` : undefined"
     :aria-hidden="!link || undefined"
     @click="link && $emit('open')"
   >
-    <span class="cover" :class="[size || null, { mono: isMono }]" :style="{ '--c': shade }">
-      <span v-if="isMono" class="t">{{ mono }}</span>
+    <span
+      class="@container relative flex flex-col items-stretch justify-start gap-1 overflow-hidden rounded-cover bg-[var(--c)] pt-[9px] px-[9px] pb-2 text-white/95"
+      :class="[sizeClass, isMono && 'justify-end items-start']"
+      :style="{ '--c': shade }"
+    >
+      <span v-if="isMono" class="line-clamp-1 text-sm font-bold tracking-[0.04em]">{{ mono }}</span>
       <template v-else>
-        <span class="t">{{ item.title }}</span>
-        <span class="a">{{ item.creator }}</span>
+        <span class="line-clamp-3 font-semibold leading-[1.25] text-[clamp(12px,12cqw,16px)]">{{
+          item.title
+        }}</span>
+        <span class="mt-auto line-clamp-1 text-xs leading-[1.3] whitespace-nowrap text-white/65">{{
+          item.creator
+        }}</span>
       </template>
     </span>
   </component>

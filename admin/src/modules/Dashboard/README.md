@@ -55,6 +55,6 @@ Dashboard/
 
 `@/modules/Ui` (Button, UiIcon, UiCover), `@/modules/Charts` (ChartBars),
 `@/modules/Library` (данные и агрегаты), `@/common/utilities/format`,
-`@/common/constants/{media,routes}`. Классы разметки — `polka.css`/`app.css`
+`@/common/constants/{media,routes}`. Разметка — утилиты Tailwind + примитивы Ui
 (`overview-grid`, `shelf`, `rail`, `kpis`, `panel`, `rows`, `row`, `card-link`,
-`empty`, `skeleton`); все значения — токены `tokens.css`.
+`empty`, `skeleton`); все значения — токены `app/styles/tailwind.css`.

@@ -14,7 +14,7 @@
   когда догрузятся шрифты страницы (`document.fonts.ready`, как `settle()`).
 - Цвета — **только из CSS-переменных** контейнера через `getComputedStyle`:
   `--chart-1`, `--chart-muted`, `--grid`, `--axis-ink`, `--ink`, `--surface`,
-  `--negative`, `--chart-span` (tokens.css, работают в обеих темах).
+  `--negative`, `--chart-span` (tailwind.css, работают в обеих темах).
 - Примитивы (тики, шаг подписей X, измерение/обрезка текста, рамка SVG, оси,
   tooltip) — в `composables/chartsDraw.ts`, точный порт charts.js:
   тики шагами 1/2/2.5/5×10^n, верх выше наибольшего значения; подписи X
@@ -23,7 +23,7 @@
 - Доступность: у графиков `role="img"` + русская `aria-label`; у столбцов —
   SVG `<title>`; tooltip `.chart-tip` — голый, фон `--surface`, граница
   `--grid`; его анимация гасится глобальным правилом
-  `prefers-reduced-motion: reduce` из `app.css`.
+  `prefers-reduced-motion: reduce` из базовых стилей `tailwind.css`.
 
 ## Компоненты
 

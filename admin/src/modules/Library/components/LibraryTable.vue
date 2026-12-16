@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /** Таблица библиотеки — порт table.lib из демо (viewLibrary). На мобиле
- *  polka.css сам превращает её в список — дублировать эту разметку не нужно. */
+ *  строка превращается в сетку через grid-area классы, thead скрыт. */
 import type { MediaItem } from "@/common/types/media";
-import { ITEM_STATUS, MEDIA_TYPES } from "@/common/constants/media";
+import { MEDIA_TYPES } from "@/common/constants/media";
 import { fInt, shortDate } from "@/common/utilities/format";
-import { UiCover } from "@/modules/Ui";
+import { UiCover, UiPill, UiProgress } from "@/modules/Ui";
 
 import type { LibrarySort } from "../types/library.types";
 
@@ -28,89 +28,135 @@ function arrow(key: LibrarySort["key"]): string {
   return props.sort.dir === 1 ? " ↑" : " ↓";
 }
 
-/** Прогресс в процентах; null — размер неизвестен (колонка «na») */
-function pctOf(i: MediaItem): number | null {
-  return i.total ? Math.round((i.progress / i.total) * 100) : null;
+/** Активная сортировка подсвечивается на кнопке-заголовке */
+function sortBtnClass(key: LibrarySort["key"]): string {
+  return props.sort.key === key ? "text-ink font-medium" : "";
+}
+
+/** Общие классы ячейки: на мобиле строка-карточка — сбрасываем табличные отступы */
+const TD = "border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0";
+
+/** Прогресс в долях (0..1) — размер известен */
+function fracOf(i: MediaItem): number {
+  return i.total ? i.progress / i.total : 0;
 }
 </script>
 
 <template>
-  <div class="table-wrap">
-    <table class="lib">
-      <thead>
-        <tr>
-          <th aria-label="Обложка"></th>
-          <th :aria-sort="ariaSort('title')">
-            <button type="button" @click="emit('sort', 'title')">
-              Название{{ arrow("title") }}
-            </button>
-          </th>
-          <th>Статус</th>
-          <th class="num" :aria-sort="ariaSort('progress')">
-            <button type="button" @click="emit('sort', 'progress')">
-              Прогресс{{ arrow("progress") }}
-            </button>
-          </th>
-          <th class="num" :aria-sort="ariaSort('rating')">
-            <button type="button" @click="emit('sort', 'rating')">
-              Оценка{{ arrow("rating") }}
-            </button>
-          </th>
-          <th class="num" :aria-sort="ariaSort('added')">
-            <button type="button" @click="emit('sort', 'added')">
-              Добавлено{{ arrow("added") }}
-            </button>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="i in items"
-          :key="i.id"
-          tabindex="0"
-          @click="emit('open', i.id)"
-          @keydown.enter.prevent="emit('open', i.id)"
-          @keydown.space.prevent="emit('open', i.id)"
+  <table class="num w-full border-collapse">
+    <thead class="max-phone:hidden">
+      <tr>
+        <th aria-label="Обложка" class="px-2 pb-2"></th>
+        <th
+          :aria-sort="ariaSort('title')"
+          class="px-2 pb-2 text-left text-xs font-normal text-faint whitespace-nowrap"
         >
-          <td class="c-cover"><UiCover :item="i" size="s" /></td>
-          <td class="c-name">
-            <span class="who">
-              <b>{{ i.title }}</b>
-              <span>{{ i.creator }} · {{ i.year || "" }}</span>
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+            :class="sortBtnClass('title')"
+            @click="emit('sort', 'title')"
+          >
+            Название{{ arrow("title") }}
+          </button>
+        </th>
+        <th class="px-2 pb-2 text-left text-xs font-normal text-faint whitespace-nowrap">Статус</th>
+        <th
+          :aria-sort="ariaSort('progress')"
+          class="px-2 pb-2 text-right text-xs font-normal text-faint whitespace-nowrap"
+        >
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+            :class="sortBtnClass('progress')"
+            @click="emit('sort', 'progress')"
+          >
+            Прогресс{{ arrow("progress") }}
+          </button>
+        </th>
+        <th
+          :aria-sort="ariaSort('rating')"
+          class="px-2 pb-2 text-right text-xs font-normal text-faint whitespace-nowrap"
+        >
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+            :class="sortBtnClass('rating')"
+            @click="emit('sort', 'rating')"
+          >
+            Оценка{{ arrow("rating") }}
+          </button>
+        </th>
+        <th
+          :aria-sort="ariaSort('added')"
+          class="px-2 pb-2 text-right text-xs font-normal text-faint whitespace-nowrap"
+        >
+          <button
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1 hover:text-ink"
+            :class="sortBtnClass('added')"
+            @click="emit('sort', 'added')"
+          >
+            Добавлено{{ arrow("added") }}
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        v-for="i in items"
+        :key="i.id"
+        tabindex="0"
+        class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent max-phone:grid max-phone:h-auto max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:border-t max-phone:border-rule max-phone:first:border-t-0"
+        @click="emit('open', i.id)"
+        @keydown.enter.prevent="emit('open', i.id)"
+        @keydown.space.prevent="emit('open', i.id)"
+      >
+        <td :class="TD + ' max-phone:[grid-area:1/1/span_2/1]'">
+          <UiCover :item="i" size="s" />
+        </td>
+        <td :class="TD + ' max-phone:[grid-area:1/2]'">
+          <span class="grid min-w-0 gap-px">
+            <b class="truncate font-medium">{{ i.title }}</b>
+            <span class="truncate text-xs text-faint">{{ i.creator }} · {{ i.year || "" }}</span>
+          </span>
+        </td>
+        <td :class="TD + ' max-phone:[grid-area:2/2] max-phone:justify-self-start'">
+          <UiPill :status="i.status" />
+        </td>
+        <td
+          :class="
+            TD +
+            ' grid min-w-[130px] content-center justify-items-end gap-1 text-right max-phone:[grid-area:2/3/3/5] max-phone:min-w-0 max-phone:justify-items-start'
+          "
+        >
+          <template v-if="i.total">
+            <span class="whitespace-nowrap">
+              {{ fInt(i.progress) }}
+              <small class="font-normal text-faint"
+                >/ {{ fInt(i.total) }} {{ MEDIA_TYPES[i.type].unit }}</small
+              >
             </span>
-          </td>
-          <td class="c-status">
-            <span class="pill" :class="ITEM_STATUS[i.status].pill || undefined">{{
-              ITEM_STATUS[i.status].label
-            }}</span>
-          </td>
-          <td class="c-prog num prog" :class="{ na: pctOf(i) == null }">
-            <span class="t">
-              <template v-if="i.total">
-                {{ fInt(i.progress) }}
-                <small>/ {{ fInt(i.total) }} {{ MEDIA_TYPES[i.type].unit }}</small>
-              </template>
-              <template v-else><span class="na">—</span></template>
-            </span>
-            <span v-if="pctOf(i) != null" class="track"
-              ><i :style="{ width: pctOf(i) + '%' }"
-            /></span>
-          </td>
-          <td class="c-rating num">
-            <span
-              v-if="i.rating"
-              class="num"
-              :style="{ fontWeight: 500, color: i.rating === 5 ? 'var(--accent)' : 'inherit' }"
-            >
-              {{ i.rating }}<small style="color: var(--faint)"> / 5</small>
-            </span>
-            <span v-else class="na">—</span>
-          </td>
-          <td class="c-added num" style="color: var(--faint); font-size: var(--fs-small)">
-            {{ shortDate(i.added) }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+            <UiProgress :value="fracOf(i)" thin />
+          </template>
+          <span v-else class="text-faint max-phone:hidden">—</span>
+        </td>
+        <td :class="TD + ' text-right max-phone:[grid-area:1/3]'">
+          <span
+            v-if="i.rating"
+            class="font-medium"
+            :class="i.rating === 5 ? 'text-accent' : undefined"
+          >
+            {{ i.rating }}<small class="font-normal text-faint"> / 5</small>
+          </span>
+          <span v-else class="text-faint max-phone:hidden">—</span>
+        </td>
+        <td
+          :class="TD + ' text-right text-sm text-faint whitespace-nowrap max-phone:[grid-area:1/4]'"
+        >
+          {{ shortDate(i.added) }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </template>

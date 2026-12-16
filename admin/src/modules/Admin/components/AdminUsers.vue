@@ -4,7 +4,7 @@
  *  (filterAdminUsers). Клик по строке / Enter — открытие drawer. */
 import { computed, ref } from "vue";
 import { daysAgo, fDec, fInt } from "@/common/utilities/format";
-import { UiIcon } from "@/modules/Ui";
+import { UiAvatar, UiCardLink, UiCountCard, UiEmpty, UiPanel, UiSearch } from "@/modules/Ui";
 
 import {
   adminUserStats,
@@ -65,122 +65,135 @@ function resetFilters(): void {
 </script>
 
 <template>
-  <div class="title-row">
+  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
     <div>
-      <h1>Пользователи</h1>
-      <p class="sub">Показано {{ fInt(list.length) }} из {{ fInt(counts.all) }}</p>
+      <h1 class="text-title font-semibold tracking-[-0.01em]">Пользователи</h1>
+      <p class="mt-1 text-soft">Показано {{ fInt(list.length) }} из {{ fInt(counts.all) }}</p>
     </div>
   </div>
 
-  <div class="count-cards" role="group" aria-label="Фильтр пользователей">
-    <button
+  <div
+    role="group"
+    aria-label="Фильтр пользователей"
+    class="grid grid-flow-col auto-cols-fr gap-3.5 max-phone:auto-cols-max max-phone:overflow-x-auto max-phone:[scrollbar-width:none]"
+  >
+    <UiCountCard
       v-for="f in FILTERS"
       :key="f.key"
-      type="button"
-      class="count-card"
-      :aria-pressed="filter === f.key"
-      @click="selectFilter(f.key)"
-    >
-      <span class="l">{{ f.label }}</span>
-      <span class="v">{{ fInt(counts[f.key]) }}</span>
-    </button>
+      :label="f.label"
+      :value="counts[f.key]"
+      :pressed="filter === f.key"
+      @select="selectFilter(f.key)"
+    />
   </div>
 
-  <div class="lib-tools">
-    <label class="search">
-      <UiIcon name="search" />
-      <input
-        v-model="q"
-        type="search"
-        placeholder="Имя, логин, почта…"
-        aria-label="Поиск пользователей"
-      />
-    </label>
+  <div class="my-4 flex flex-wrap items-center gap-2.5">
+    <UiSearch
+      v-model="q"
+      placeholder="Имя, логин, почта…"
+      aria-label="Поиск пользователей"
+      class="w-[min(360px,100%)] max-phone:w-full"
+    />
   </div>
 
-  <section class="panel">
-    <header>
-      <h2>Аккаунты</h2>
-      <span class="meta num">{{ fInt(list.length) }}</span>
-    </header>
-
-    <div v-if="list.length" class="table-wrap">
-      <table class="lib">
-        <thead>
-          <tr>
-            <th aria-label="Аватар"></th>
-            <th>Пользователь</th>
-            <th>Роль и статус</th>
-            <th class="num">Полка</th>
-            <th class="num">Оценка</th>
-            <th>Был(а)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="r in rows"
-            :key="r.u.id"
-            tabindex="0"
-            @click="openDrawer(r.u.id)"
-            @keydown.enter.prevent="openDrawer(r.u.id)"
-            @keydown.space.prevent="openDrawer(r.u.id)"
+  <UiPanel title="Аккаунты" :meta="fInt(list.length)">
+    <table v-if="list.length" class="num w-full border-collapse max-phone:block">
+      <thead class="max-phone:hidden">
+        <tr>
+          <th
+            aria-label="Аватар"
+            class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint"
+          ></th>
+          <th class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint">
+            Пользователь
+          </th>
+          <th class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint">
+            Роль и статус
+          </th>
+          <th class="px-2 pb-2 text-right text-xs font-normal whitespace-nowrap text-faint">
+            Полка
+          </th>
+          <th class="px-2 pb-2 text-right text-xs font-normal whitespace-nowrap text-faint">
+            Оценка
+          </th>
+          <th class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint">
+            Был(а)
+          </th>
+        </tr>
+      </thead>
+      <tbody class="max-phone:block">
+        <tr
+          v-for="r in rows"
+          :key="r.u.id"
+          tabindex="0"
+          class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent max-phone:grid max-phone:h-auto max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:[&:not(:first-child)]:border-t max-phone:[&:not(:first-child)]:border-rule"
+          @click="openDrawer(r.u.id)"
+          @keydown.enter.prevent="openDrawer(r.u.id)"
+          @keydown.space.prevent="openDrawer(r.u.id)"
+        >
+          <td
+            class="border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:1/1/span_2/1]"
           >
-            <td class="c-cover">
-              <span
-                class="ava"
-                style="
-                  width: 32px;
-                  height: 32px;
-                  border-radius: 50%;
-                  background: var(--pill-acc-bg);
-                  color: var(--pill-acc-ink);
-                  display: grid;
-                  place-content: center;
-                  font-size: 12px;
-                  font-weight: 600;
-                "
-                >{{ r.u.name[0] }}</span
-              >
-            </td>
-            <td class="c-name">
-              <span class="who"
-                ><b>{{ r.u.name }}</b><span>{{ r.u.username }} · {{ r.u.email }}</span></span
-              >
-            </td>
-            <td
-              class="c-status"
-              style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap"
+            <UiAvatar :name="r.u.name" class="h-8 w-8 text-xs" />
+          </td>
+          <td
+            class="border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:1/2]"
+          >
+            <span class="grid min-w-0 gap-px">
+              <b class="truncate font-medium">{{ r.u.name }}</b>
+              <span class="truncate text-xs text-faint">{{ r.u.username }} · {{ r.u.email }}</span>
+            </span>
+          </td>
+          <td
+            class="flex flex-wrap items-center gap-1.5 border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:justify-self-start max-phone:[grid-area:2/2]"
+          >
+            <span
+              v-if="r.u.role === 'admin'"
+              class="inline-flex h-[22px] items-center whitespace-nowrap rounded-full bg-acc-bg px-2 text-sm font-medium text-acc-ink"
+              >Админ</span
             >
-              <span v-if="r.u.role === 'admin'" class="pill acc">Админ</span>
-              <span v-else style="color: var(--faint); font-size: 13px">Пользователь</span>
-              <span v-if="r.u.banned" class="pill neg">Заблокирован</span>
-              <span v-else style="color: var(--faint); font-size: 13px">Активен</span>
-            </td>
-            <td class="num c-prog prog">
-              <span class="t">{{ fInt(r.st.doing) }}<small> в работе</small></span>
-              <span class="t" style="color: var(--faint)">
+            <span v-else class="text-sm text-faint">Пользователь</span>
+            <span
+              v-if="r.u.banned"
+              class="inline-flex h-[22px] items-center whitespace-nowrap rounded-full bg-neg-bg px-2 text-sm font-medium text-neg-ink"
+              >Заблокирован</span
+            >
+            <span v-else class="text-sm text-faint">Активен</span>
+          </td>
+          <td
+            class="text-right border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:2/3/3/5]"
+          >
+            <div
+              class="grid content-center justify-items-end gap-1 min-w-[130px] max-phone:min-w-0 max-phone:justify-items-start"
+            >
+              <span>{{ fInt(r.st.doing) }}<small class="text-faint"> в работе</small></span>
+              <span class="text-faint">
                 {{ fInt(r.st.done) }}<small> завершено · {{ fInt(r.st.all) }} всего</small>
               </span>
-            </td>
-            <td class="num c-rating">
-              <span v-if="r.st.avg == null" class="na">—</span>
-              <template v-else>{{ fDec(r.st.avg) }}</template>
-            </td>
-            <td class="c-added num" style="color: var(--faint); font-size: 13px">
-              {{ daysAgo(r.u.lastSeen) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div v-else class="empty">
+            </div>
+          </td>
+          <td
+            class="text-right border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:1/3]"
+          >
+            <span v-if="r.st.avg == null" class="text-faint">—</span>
+            <template v-else>{{ fDec(r.st.avg) }}</template>
+          </td>
+          <td
+            class="text-sm text-faint border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:whitespace-nowrap max-phone:[grid-area:1/4]"
+          >
+            {{ daysAgo(r.u.lastSeen) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <UiEmpty v-else>
       Под фильтры никто не попал.
-      <button type="button" class="card-link" @click="resetFilters">Сбросить</button>
-    </div>
-    <div v-if="list.length" class="total-line">
+      <UiCardLink @click="resetFilters">Сбросить</UiCardLink>
+    </UiEmpty>
+    <div v-if="list.length" class="num px-2 pt-2.5 text-sm text-faint">
       Нажмите на строку, чтобы открыть карточку пользователя
     </div>
-  </section>
+  </UiPanel>
 
   <AdminUserDrawer :user-id="drawerId" @close="closeDrawer" />
 </template>

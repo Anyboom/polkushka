@@ -57,7 +57,7 @@ const svg = computed(() => {
 </template>
 
 <!-- Глобальный стиль с низкой специфичностью: правила контейнеров из
-     polka.css (.brand svg, .icon-btn svg, .nav-item svg…) должны побеждать. -->
+     контейнеры задают размер через text-* утилиты Tailwind. -->
 <style>
 .ui-icon {
   display: inline-flex;

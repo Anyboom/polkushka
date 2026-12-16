@@ -4,6 +4,7 @@
  *  Импорт в демо-моке не поддержан — не рисуется. */
 import { computed } from "vue";
 import { shortDate } from "@/common/utilities/format";
+import { Button, UiEmpty, UiPanel } from "@/modules/Ui";
 
 import {
   useAdminAudit,
@@ -38,58 +39,57 @@ const lastAudit = computed(() => (auditQuery.data.value ?? []).slice(0, 10));
 </script>
 
 <template>
-  <div class="title-row">
+  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
     <div>
-      <h1>Система</h1>
-      <p class="sub">Резервные копии, демо-данные и журнал действий модераторов</p>
+      <h1 class="text-title font-semibold tracking-[-0.01em]">Система</h1>
+      <p class="mt-1 text-soft">Резервные копии, демо-данные и журнал действий модераторов</p>
     </div>
   </div>
 
-  <div class="stats-grid">
-    <section class="panel sp6">
-      <header>
-        <h2>Резервная копия всего</h2>
-        <span class="meta">пользователи, полки, профили</span>
-      </header>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px">
-        <button type="button" class="btn" @click="exportJson">Экспорт JSON</button>
+  <div class="grid grid-cols-12 gap-3.5">
+    <UiPanel
+      title="Резервная копия всего"
+      meta="пользователи, полки, профили"
+      class="col-span-6 max-phone:col-span-12"
+    >
+      <div class="mt-1.5 flex flex-wrap gap-2.5">
+        <Button type="button" variant="secondary" @click="exportJson">Экспорт JSON</Button>
       </div>
-      <p class="hint" style="margin-top: var(--sp-3)">
-        Файл содержит аккаунты и их полки — храните как пароль.
-      </p>
-    </section>
+      <p class="mt-3 text-sm text-faint">Файл содержит аккаунты и их полки — храните как пароль.</p>
+    </UiPanel>
 
-    <section class="panel sp6">
-      <header>
-        <h2>Демо-данные</h2>
-        <span class="meta">генератор</span>
-      </header>
-      <p style="font-size: 13px">
+    <UiPanel title="Демо-данные" meta="генератор" class="col-span-6 max-phone:col-span-12">
+      <p class="text-sm">
         Пересоздать 40 пользователей и их полки заново. Текущие демо-аккаунты и журнал будут
         заменены.
       </p>
-      <div style="margin-top: var(--sp-4)">
+      <div class="mt-3.5">
         <ConfirmButton
-          class="danger-text"
+          variant="danger"
           label="Пересоздать демо-данные"
           armed-label="Точно пересоздать? Нажмите ещё раз"
           @confirm="regenDemo.mutate()"
         />
       </div>
-    </section>
+    </UiPanel>
 
-    <section class="panel sp6">
-      <header>
-        <h2>Журнал действий</h2>
-        <span class="meta">последние {{ lastAudit.length }}</span>
-      </header>
+    <UiPanel
+      title="Журнал действий"
+      :meta="`последние ${lastAudit.length}`"
+      class="col-span-6 max-phone:col-span-12"
+    >
       <template v-if="lastAudit.length">
-        <div v-for="(a, idx) in lastAudit" :key="idx" class="kv">
-          <span>{{ a.action }} · {{ a.target }}</span>
-          <b class="num" style="color: var(--faint); font-weight: 400">{{ shortDate(a.at) }}</b>
+        <div
+          v-for="(a, idx) in lastAudit"
+          :key="idx"
+          class="flex justify-between gap-3 py-[7px] text-sm"
+          :class="idx > 0 ? 'border-t border-rule' : ''"
+        >
+          <span class="text-faint">{{ a.action }} · {{ a.target }}</span>
+          <b class="num text-right font-normal text-faint">{{ shortDate(a.at) }}</b>
         </div>
       </template>
-      <div v-else class="empty">Действий модераторов пока не было.</div>
-    </section>
+      <UiEmpty v-else>Действий модераторов пока не было.</UiEmpty>
+    </UiPanel>
   </div>
 </template>

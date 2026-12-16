@@ -1,9 +1,11 @@
 <script setup lang="ts">
-/** Корневой экран админ-раздела: табы (.tabs) + активный таб-компонент.
- *  Таб берётся из route.params.tab и валидируется: неизвестное значение
- *  трактуется как dashboard (как в демо). */
+/** Корневой экран админ-раздела: табы (shadcn Tabs, состояние ведёт роут) +
+ *  активный таб-компонент. Таб берётся из route.params.tab и валидируется:
+ *  неизвестное значение трактуется как dashboard (как в демо). */
 import { computed, type Component } from "vue";
 import { useRoute } from "vue-router";
+
+import { Tabs, TabsList, TabsTrigger } from "@/modules/Ui";
 
 import AdminDashboard from "./AdminDashboard.vue";
 import AdminShares from "./AdminShares.vue";
@@ -36,16 +38,18 @@ const tab = computed<TabKey>(() => {
 </script>
 
 <template>
-  <nav class="tabs" aria-label="Разделы админки">
-    <RouterLink
-      v-for="t in TABS"
-      :key="t.key"
-      :to="t.key === 'dashboard' ? '/admin' : `/admin/${t.key}`"
-      :aria-selected="tab === t.key"
+  <Tabs :model-value="tab" class="mb-3.5">
+    <TabsList
+      aria-label="Разделы админки"
+      class="max-w-full overflow-x-auto [scrollbar-width:none]"
     >
-      {{ t.label }}
-    </RouterLink>
-  </nav>
+      <TabsTrigger v-for="t in TABS" :key="t.key" :value="t.key" as-child class="flex-none">
+        <RouterLink :to="t.key === 'dashboard' ? '/admin' : `/admin/${t.key}`">
+          {{ t.label }}
+        </RouterLink>
+      </TabsTrigger>
+    </TabsList>
+  </Tabs>
 
   <component :is="TAB_COMPONENTS[tab]" />
 </template>

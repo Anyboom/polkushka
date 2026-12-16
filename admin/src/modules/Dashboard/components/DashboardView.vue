@@ -18,7 +18,19 @@ import {
   useItems,
   weeklyBins,
 } from "@/modules/Library";
-import { Button, UiCover, UiIcon } from "@/modules/Ui";
+import {
+  Button,
+  Skeleton,
+  UiCardLink,
+  UiCover,
+  UiEmpty,
+  UiIcon,
+  UiKpi,
+  UiKpiStrip,
+  UiPanel,
+  UiProgress,
+  UiRows,
+} from "@/modules/Ui";
 import type { MediaItem } from "@/common/types/media";
 
 const emit = defineEmits<{
@@ -63,81 +75,69 @@ function onAdd() {
   emit("add");
 }
 
-/** Прогресс в процентах для полоски полки; total = 0 — размер неизвестен (0%) */
-function pctOf(i: MediaItem): number {
-  return i.total ? Math.round((i.progress / i.total) * 100) : 0;
+/** Доля прочитанного для полоски полки (0..1); total = 0 — размер неизвестен */
+function ratioOf(i: MediaItem): number {
+  return i.total ? i.progress / i.total : 0;
 }
 </script>
 
 <template>
-  <div class="title-row">
+  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
     <div>
-      <h1>Обзор</h1>
-      <p class="sub">{{ subLine }}</p>
+      <h1 class="text-title font-semibold tracking-[-0.01em]">Обзор</h1>
+      <p class="mt-1 text-soft">{{ subLine }}</p>
     </div>
     <Button @click="onAdd"><UiIcon name="plus" />Добавить</Button>
   </div>
 
   <!-- Загрузка: skeleton-панели той же структуры, что и данные -->
   <template v-if="loading">
-    <div class="kpis" style="margin-bottom: var(--gap)" aria-hidden="true">
-      <div v-for="n in 4" :key="n" class="kpi">
-        <div class="skeleton" style="height: var(--fs-small)" />
-        <div class="skeleton" style="height: var(--fs-kpi); margin-top: var(--sp-2)" />
+    <UiKpiStrip class="mb-3.5" aria-hidden="true">
+      <div v-for="n in 4" :key="n" class="border-l border-line px-5 py-4 first:border-l-0">
+        <Skeleton class="h-3.5 w-24" />
+        <Skeleton class="mt-2 h-6 w-16" />
       </div>
-    </div>
-    <div class="overview-grid">
-      <div class="main-col">
-        <section class="panel"><div class="skeleton" style="height: var(--sp-14)" /></section>
-        <section class="panel"><div class="skeleton" style="height: var(--sp-14)" /></section>
+    </UiKpiStrip>
+    <div
+      class="grid grid-cols-[minmax(0,1fr)_384px] items-start gap-3.5 max-desk:grid-cols-[minmax(0,1fr)]"
+    >
+      <div class="grid min-w-0 gap-3.5">
+        <UiPanel><Skeleton class="h-14" /></UiPanel>
+        <UiPanel><Skeleton class="h-14" /></UiPanel>
       </div>
-      <div class="rail">
-        <section class="panel"><div class="skeleton" style="height: var(--sp-14)" /></section>
-        <section class="panel"><div class="skeleton" style="height: var(--sp-14)" /></section>
+      <div class="grid content-start gap-2 min-w-0">
+        <UiPanel><Skeleton class="h-14" /></UiPanel>
+        <UiPanel><Skeleton class="h-14" /></UiPanel>
       </div>
     </div>
   </template>
 
-  <div v-else-if="failed" class="empty">Не удалось загрузить полку — попробуйте ещё раз</div>
+  <UiEmpty v-else-if="failed">Не удалось загрузить полку — попробуйте ещё раз</UiEmpty>
 
-  <div v-else-if="!items.length" class="empty">Полка пуста — добавьте первую позицию</div>
+  <UiEmpty v-else-if="!items.length">Полка пуста — добавьте первую позицию</UiEmpty>
 
   <template v-else>
-    <div class="kpis" style="margin-bottom: var(--gap)">
-      <div class="kpi">
-        <div class="kpi-label">В работе</div>
-        <div class="kpi-value" style="font-size: var(--fs-lead)">{{ fInt(stats.doing) }}</div>
-        <div class="kpi-cap">из {{ fInt(stats.counts.all) }} позиций на полке</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Завершено за год</div>
-        <div class="kpi-value">{{ fInt(stats.doneYear) }}</div>
-        <div class="kpi-cap">с 1 января 2026</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Запланировано</div>
-        <div class="kpi-value">{{ fInt(stats.todo) }}</div>
-        <div class="kpi-cap">ждут очереди</div>
-      </div>
-      <div class="kpi">
-        <div class="kpi-label">Средняя оценка</div>
-        <div class="kpi-value">{{ formatAvg(stats.avgRating) }}</div>
-        <div class="kpi-cap">у завершённых из 5</div>
-      </div>
-    </div>
+    <UiKpiStrip class="mb-3.5">
+      <UiKpi label="В работе" :cap="`из ${fInt(stats.counts.all)} позиций на полке`" lead>
+        {{ fInt(stats.doing) }}
+      </UiKpi>
+      <UiKpi label="Завершено за год" cap="с 1 января 2026">{{ fInt(stats.doneYear) }}</UiKpi>
+      <UiKpi label="Запланировано" cap="ждут очереди">{{ fInt(stats.todo) }}</UiKpi>
+      <UiKpi label="Средняя оценка" cap="у завершённых из 5">{{
+        formatAvg(stats.avgRating)
+      }}</UiKpi>
+    </UiKpiStrip>
 
-    <div class="overview-grid">
-      <div class="main-col">
-        <section class="panel">
-          <header>
-            <h2>Сейчас на полке</h2>
-            <span class="meta">{{ fInt(stats.doing) }} в работе</span>
-          </header>
-          <div class="shelf">
+    <div
+      class="grid grid-cols-[minmax(0,1fr)_384px] items-start gap-3.5 max-desk:grid-cols-[minmax(0,1fr)]"
+    >
+      <div class="grid min-w-0 gap-3.5">
+        <UiPanel title="Сейчас на полке" :meta="`${fInt(stats.doing)} в работе`">
+          <div class="grid grid-cols-4 gap-3.5 max-phone:grid-cols-2 max-narrow:grid-cols-2">
             <div
               v-for="i in shelf"
               :key="i.id"
-              class="cell"
+              class="grid min-w-0 gap-2"
               role="link"
               tabindex="0"
               @click="emit('open', i.id)"
@@ -145,45 +145,45 @@ function pctOf(i: MediaItem): number {
               @keydown.space.prevent="emit('open', i.id)"
             >
               <UiCover :item="i" size="l" />
-              <span class="track"><i :style="{ width: pctOf(i) + '%' }" /></span>
-              <span class="cap num">
-                <span
+              <UiProgress :value="ratioOf(i)" />
+              <span class="num flex justify-between gap-2 whitespace-nowrap text-sm text-faint">
+                <span class="min-w-0 truncate"
                   >{{ fInt(i.progress) }} / {{ fInt(i.total) }} {{ MEDIA_TYPES[i.type].unit }}</span
                 >
-                <span>{{ daysAgo(i.last || i.added) }}</span>
+                <span class="min-w-0 truncate">{{ daysAgo(i.last || i.added) }}</span>
               </span>
             </div>
           </div>
-          <div v-if="stats.doing > 8" class="foot" style="padding-top: var(--gap)">
-            <button type="button" class="card-link" @click="emit('go', '/library')">
+          <div v-if="stats.doing > 8" class="pt-3.5">
+            <UiCardLink @click="emit('go', '/library')">
               Все в работе — {{ fInt(stats.doing) }}
-            </button>
+            </UiCardLink>
           </div>
-        </section>
+        </UiPanel>
 
-        <section class="panel">
-          <header>
-            <h2>Завершено по неделям</h2>
-            <span class="meta">10 недель · всего {{ fInt(weeksTotal) }}</span>
-          </header>
-          <ChartBars
-            :labels="weekly.labels"
-            :values="weekly.values"
-            :highlight="weekHighlight"
-            :height="250"
-            :format="fInt"
-          />
-        </section>
+        <UiPanel title="Завершено по неделям" :meta="`10 недель · всего ${fInt(weeksTotal)}`">
+          <div class="relative min-w-0">
+            <ChartBars
+              :labels="weekly.labels"
+              :values="weekly.values"
+              :highlight="weekHighlight"
+              :height="250"
+              :format="fInt"
+            />
+          </div>
+        </UiPanel>
       </div>
 
-      <div class="rail">
-        <h2>Дальше</h2>
-        <section class="panel" style="padding: var(--sp-3) var(--card-pad)">
-          <div class="rows">
+      <div class="grid content-start gap-2 min-w-0">
+        <h2 class="mx-2 mt-2.5 text-section font-semibold first:mt-0 max-desk:col-span-full">
+          Дальше
+        </h2>
+        <UiPanel class="px-5 py-3">
+          <UiRows>
             <div
               v-for="i in queue"
               :key="i.id"
-              class="row"
+              class="flex min-h-12 items-center gap-3 py-1.5"
               role="link"
               tabindex="0"
               @click="emit('open', i.id)"
@@ -191,27 +191,33 @@ function pctOf(i: MediaItem): number {
               @keydown.space.prevent="emit('open', i.id)"
             >
               <UiCover :item="i" size="m" />
-              <span class="who">
-                <b>{{ i.title }}</b>
-                <span>{{ MEDIA_TYPES[i.type].one.toLowerCase() }} · {{ i.genre }}</span>
+              <span class="grid min-w-0 gap-px">
+                <b class="truncate text-sm font-medium">{{ i.title }}</b>
+                <span class="truncate text-xs text-faint"
+                  >{{ MEDIA_TYPES[i.type].one.toLowerCase() }} · {{ i.genre }}</span
+                >
               </span>
-              <span class="val num">{{ daysAgo(i.added) }}</span>
+              <span class="num ml-auto whitespace-nowrap text-sm text-faint">{{
+                daysAgo(i.added)
+              }}</span>
             </div>
-            <div v-if="stats.todo > 5" class="row foot">
-              <button type="button" class="card-link" @click="emit('go', '/library')">
-                Все запланированное — {{ fInt(stats.todo) }}
-              </button>
-            </div>
+          </UiRows>
+          <div v-if="stats.todo > 5" class="pb-0.5 pt-2.5">
+            <UiCardLink @click="emit('go', '/library')">
+              Все запланированное — {{ fInt(stats.todo) }}
+            </UiCardLink>
           </div>
-        </section>
+        </UiPanel>
 
-        <h2>Недавно завершено</h2>
-        <section class="panel" style="padding: var(--sp-3) var(--card-pad)">
-          <div class="rows">
+        <h2 class="mx-2 mt-2.5 text-section font-semibold first:mt-0 max-desk:col-span-full">
+          Недавно завершено
+        </h2>
+        <UiPanel class="px-5 py-3">
+          <UiRows>
             <div
               v-for="i in recent"
               :key="i.id"
-              class="row"
+              class="flex min-h-12 items-center gap-3 py-1.5"
               role="link"
               tabindex="0"
               @click="emit('open', i.id)"
@@ -219,22 +225,24 @@ function pctOf(i: MediaItem): number {
               @keydown.space.prevent="emit('open', i.id)"
             >
               <UiCover :item="i" size="m" />
-              <span class="who">
-                <b>{{ i.title }}</b>
-                <span
+              <span class="grid min-w-0 gap-px">
+                <b class="truncate text-sm font-medium">{{ i.title }}</b>
+                <span class="truncate text-xs text-faint"
                   >{{ MEDIA_TYPES[i.type].one.toLowerCase()
                   }}<template v-if="i.rating"> · {{ i.rating }}/5</template></span
                 >
               </span>
-              <span class="val num">{{ i.finished ? shortDate(i.finished) : "—" }}</span>
+              <span class="num ml-auto whitespace-nowrap text-sm text-faint">{{
+                i.finished ? shortDate(i.finished) : "—"
+              }}</span>
             </div>
-            <div v-if="stats.doneYear > 5" class="row foot">
-              <button type="button" class="card-link" @click="emit('go', '/stats')">
-                Весь год — {{ fInt(stats.doneYear) }}
-              </button>
-            </div>
+          </UiRows>
+          <div v-if="stats.doneYear > 5" class="pb-0.5 pt-2.5">
+            <UiCardLink @click="emit('go', '/stats')"
+              >Весь год — {{ fInt(stats.doneYear) }}</UiCardLink
+            >
           </div>
-        </section>
+        </UiPanel>
       </div>
     </div>
   </template>

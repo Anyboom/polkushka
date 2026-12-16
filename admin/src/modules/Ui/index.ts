@@ -87,3 +87,16 @@ export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./comp
 
 export { default as UiIcon } from "./components/icons/UiIcon.vue";
 export { default as UiCover } from "./components/UiCover.vue";
+
+export { default as UiPanel } from "./components/UiPanel.vue";
+export { default as UiPill } from "./components/UiPill.vue";
+export { default as UiKpiStrip } from "./components/UiKpiStrip.vue";
+export { default as UiKpi } from "./components/UiKpi.vue";
+export { default as UiEmpty } from "./components/UiEmpty.vue";
+export { default as UiCardLink } from "./components/UiCardLink.vue";
+export { default as UiSearch } from "./components/UiSearch.vue";
+export { default as UiIconBtn } from "./components/UiIconBtn.vue";
+export { default as UiAvatar } from "./components/UiAvatar.vue";
+export { default as UiCountCard } from "./components/UiCountCard.vue";
+export { default as UiRows } from "./components/UiRows.vue";
+export { default as UiProgress } from "./components/UiProgress.vue";

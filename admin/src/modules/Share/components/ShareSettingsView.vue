@@ -6,7 +6,7 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { fInt } from "@/common/utilities/format";
-import { Button, Input, Switch, UiIcon } from "@/modules/Ui";
+import { Button, Input, Switch, UiEmpty, UiIcon, UiPanel } from "@/modules/Ui";
 import { todoOf, useItems } from "@/modules/Library";
 
 import PublicProfileView from "./PublicProfileView.vue";
@@ -87,10 +87,10 @@ async function openGuest() {
 </script>
 
 <template>
-  <div class="title-row">
+  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
     <div>
-      <h1>Публичный профиль</h1>
-      <p class="sub">
+      <h1 class="text-title font-semibold tracking-[-0.01em]">Публичный профиль</h1>
+      <p class="mt-1 text-soft">
         Ссылка — это снимок полки: что в неё зашито, то и увидят. Изменили полку — скопируйте ссылку
         заново.
       </p>
@@ -100,74 +100,67 @@ async function openGuest() {
     </Button>
   </div>
 
-  <div class="stats-grid">
-    <section class="panel sp8">
-      <header>
-        <h2>Что войдёт в ссылку</h2>
-      </header>
-      <div class="field">
-        <label for="shareName">Как вас представить</label>
+  <div class="grid grid-cols-12 gap-3.5">
+    <UiPanel class="col-span-8 max-phone:col-span-12" title="Что войдёт в ссылку">
+      <div class="grid gap-2">
+        <label for="shareName" class="font-medium">Как вас представить</label>
         <Input id="shareName" v-model="nameDraft" maxlength="40" @change="commitName" />
       </div>
-      <div style="display: grid; gap: var(--gap); margin-top: var(--sp-4); max-width: 440px">
-        <label
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: var(--sp-3);
-            cursor: pointer;
-          "
-        >
-          <span style="font-size: var(--fs-body)">
-            Показывать запланированное <span class="meta num">{{ fInt(todoCount) }}</span>
+      <div class="mt-4 grid max-w-[440px] gap-3.5">
+        <label class="flex cursor-pointer items-center justify-between gap-3 py-1">
+          <span class="text-base">
+            Показывать запланированное
+            <span class="num text-sm text-faint">{{ fInt(todoCount) }}</span>
           </span>
           <Switch :checked="prefs?.showTodo ?? false" @update:checked="setShowTodo" />
         </label>
-        <label
-          style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: var(--sp-3);
-            cursor: pointer;
-          "
-        >
-          <span style="font-size: var(--fs-body)">Показывать заметки</span>
+        <label class="flex cursor-pointer items-center justify-between gap-3 py-1">
+          <span class="text-base">Показывать заметки</span>
           <Switch :checked="prefs?.showNotes ?? false" @update:checked="setShowNotes" />
         </label>
       </div>
-      <p class="hint" style="margin-top: var(--sp-4)">
+      <p class="mt-4">
         Всегда входит: обложки, статусы, прогресс, оценки, завершённое за год и график по неделям.
         Заметки выключены по умолчанию — там бывает личное.
       </p>
-      <div style="display: flex; gap: var(--sp-2); margin-top: var(--sp-5); flex-wrap: wrap">
+      <div class="mt-[18px] flex flex-wrap gap-2.5">
         <Button variant="outline" :disabled="creating" @click="openGuest">Открыть как гость</Button>
-        <span class="saved-stamp" aria-live="polite" style="align-self: center">{{ stamp }}</span>
+        <span class="mt-2 self-center min-h-4 text-sm text-faint" aria-live="polite">{{
+          stamp
+        }}</span>
       </div>
-    </section>
+    </UiPanel>
 
-    <section class="panel sp4">
-      <header>
-        <h2>Как это работает</h2>
-      </header>
-      <div class="kv"><span>Данные</span><b>внутри ссылки</b></div>
-      <div class="kv"><span>Сервер</span><b>не нужен</b></div>
-      <div class="kv"><span>Обновление</span><b>новая ссылка</b></div>
-      <div class="kv"><span>Правки у друга</span><b>невозможны</b></div>
-      <p class="hint" style="margin-top: var(--sp-4)">
+    <UiPanel class="col-span-4 max-phone:col-span-12" title="Как это работает">
+      <div class="flex justify-between gap-3 py-[7px] text-sm">
+        <span class="text-faint">Данные</span>
+        <b class="text-right font-medium">внутри ссылки</b>
+      </div>
+      <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+        <span class="text-faint">Сервер</span>
+        <b class="text-right font-medium">не нужен</b>
+      </div>
+      <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+        <span class="text-faint">Обновление</span>
+        <b class="text-right font-medium">новая ссылка</b>
+      </div>
+      <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+        <span class="text-faint">Правки у друга</span>
+        <b class="text-right font-medium">невозможны</b>
+      </div>
+      <p class="mt-3.5">
         Подходит для шапки стрима: откройте ссылку во втором окне OBS — гостевой вид ничего не
         редактирует.
       </p>
-    </section>
+    </UiPanel>
 
-    <section class="panel sp12">
-      <header>
-        <h2>Предпросмотр</h2>
-        <span class="meta">то, что увидят по ссылке</span>
-      </header>
+    <UiPanel
+      class="col-span-12 max-phone:col-span-12"
+      title="Предпросмотр"
+      meta="то, что увидят по ссылке"
+    >
       <PublicProfileView v-if="previewReady" :list="items" :show-todo="prefs?.showTodo ?? null" />
-      <div v-else class="empty">Предпросмотр недоступен.</div>
-    </section>
+      <UiEmpty v-else>Предпросмотр недоступен.</UiEmpty>
+    </UiPanel>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Диалог «Добавить на полку» — порт addDialog из демо (форма dialog-pad).
+/** Диалог «Добавить на полку» — порт addDialog из демо.
  *  Label автора и единица объёма подстраиваются под выбранный тип. */
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -15,6 +15,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogTitle,
   Input,
   Select,
@@ -86,17 +87,17 @@ async function submit() {
 <template>
   <Dialog v-model:open="open">
     <DialogContent class="p-0 sm:max-w-md">
-      <form class="dialog-pad" @submit.prevent="submit">
+      <form class="grid gap-3.5 p-6" @submit.prevent="submit">
         <DialogTitle>Добавить на полку</DialogTitle>
         <DialogDescription class="sr-only">Новая позиция библиотеки</DialogDescription>
 
-        <div class="field">
-          <label for="f-type">Тип</label>
+        <div class="grid gap-2">
+          <label for="f-type" class="font-medium text-sm">Тип</label>
           <Select
             :model-value="form.type"
             @update:model-value="(v: unknown) => (form.type = v as MediaType)"
           >
-            <SelectTrigger id="f-type" class="input">
+            <SelectTrigger id="f-type">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -107,8 +108,8 @@ async function submit() {
           </Select>
         </div>
 
-        <div class="field">
-          <label for="f-title">Название</label>
+        <div class="grid gap-2">
+          <label for="f-title" class="font-medium text-sm">Название</label>
           <Input
             id="f-title"
             :model-value="form.title"
@@ -118,9 +119,9 @@ async function submit() {
           />
         </div>
 
-        <div class="row2">
-          <div class="field">
-            <label for="f-creator">{{ creatorLabel }}</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="grid gap-2">
+            <label for="f-creator" class="font-medium text-sm">{{ creatorLabel }}</label>
             <Input
               id="f-creator"
               :model-value="form.creator"
@@ -128,8 +129,8 @@ async function submit() {
               @update:model-value="(v: unknown) => (form.creator = String(v))"
             />
           </div>
-          <div class="field">
-            <label for="f-year">Год</label>
+          <div class="grid gap-2">
+            <label for="f-year" class="font-medium text-sm">Год</label>
             <Input
               id="f-year"
               :model-value="form.year"
@@ -140,9 +141,9 @@ async function submit() {
           </div>
         </div>
 
-        <div class="row2">
-          <div class="field">
-            <label for="f-genre">Жанр</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="grid gap-2">
+            <label for="f-genre" class="font-medium text-sm">Жанр</label>
             <Input
               id="f-genre"
               :model-value="form.genre"
@@ -150,8 +151,10 @@ async function submit() {
               @update:model-value="(v: unknown) => (form.genre = String(v))"
             />
           </div>
-          <div class="field">
-            <label for="f-total">Всего <small>{{ totalUnit }}</small></label>
+          <div class="grid gap-2">
+            <label for="f-total" class="font-medium text-sm"
+              >Всего <small class="font-normal text-faint">{{ totalUnit }}</small></label
+            >
             <Input
               id="f-total"
               :model-value="form.total"
@@ -162,13 +165,13 @@ async function submit() {
           </div>
         </div>
 
-        <div class="field">
-          <label for="f-status">Статус</label>
+        <div class="grid gap-2">
+          <label for="f-status" class="font-medium text-sm">Статус</label>
           <Select
             :model-value="form.status"
             @update:model-value="(v: unknown) => (form.status = v as ItemStatus)"
           >
-            <SelectTrigger id="f-status" class="input">
+            <SelectTrigger id="f-status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -179,10 +182,10 @@ async function submit() {
           </Select>
         </div>
 
-        <div class="foot">
+        <DialogFooter class="mt-1">
           <Button type="button" variant="ghost" @click="open = false">Отмена</Button>
           <Button type="submit" :disabled="submitting">Добавить</Button>
-        </div>
+        </DialogFooter>
       </form>
     </DialogContent>
   </Dialog>

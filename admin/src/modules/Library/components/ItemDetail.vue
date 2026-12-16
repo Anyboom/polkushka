@@ -9,6 +9,7 @@ import { ROUTES } from "@/common/constants/routes";
 import { daysAgo, fInt, shortDate } from "@/common/utilities/format";
 import { ChartRing } from "@/modules/Charts";
 import {
+  Button,
   Select,
   SelectContent,
   SelectItem,
@@ -17,7 +18,11 @@ import {
   Switch,
   Textarea,
   UiCover,
+  UiEmpty,
   UiIcon,
+  UiIconBtn,
+  UiPanel,
+  UiPill,
 } from "@/modules/Ui";
 
 import { useDeleteItem, useUpdateItem } from "../composables/useLibrary";
@@ -37,10 +42,6 @@ const t = computed(() => (props.item ? MEDIA_TYPES[props.item.type] : null));
 const isFilm = computed(() => props.item?.type === "film");
 const pct = computed(() =>
   props.item?.total ? Math.round((props.item.progress / props.item.total) * 100) : 0,
-);
-
-const pillClass = computed(() =>
-  props.item ? ITEM_STATUS[props.item.status].pill || undefined : undefined,
 );
 
 function patch(dto: Parameters<typeof updateItem.mutate>[0]["dto"]) {
@@ -144,39 +145,40 @@ onUnmounted(() => {
 
 <template>
   <template v-if="item">
-    <RouterLink class="back-link" :to="{ name: ROUTES.LIBRARY }">
+    <RouterLink
+      class="mb-2.5 inline-flex items-center gap-1.5 text-sm text-soft hover:text-ink"
+      :to="{ name: ROUTES.LIBRARY }"
+    >
       <UiIcon name="back" />Библиотека
     </RouterLink>
 
-    <section class="panel">
-      <div class="detail-head">
+    <UiPanel>
+      <div class="flex items-center gap-4 max-phone:flex-wrap">
         <UiCover :item="item" size="xl" />
-        <div>
-          <h1>{{ item.title }}</h1>
-          <div class="meta">
+        <div class="min-w-0">
+          <h1 class="text-title font-semibold tracking-[-0.01em]">{{ item.title }}</h1>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2 text-soft">
             <span>{{ t?.one }}</span>
             <span>{{ item.creator }}{{ item.year ? ` · ${item.year}` : "" }}</span>
             <span v-if="item.genre">{{ item.genre }}</span>
-            <span class="pill" :class="pillClass">{{ ITEM_STATUS[item.status].label }}</span>
+            <UiPill :status="item.status" />
           </div>
         </div>
-        <div class="actions">
-          <button
-            type="button"
-            class="icon-btn fav"
-            :class="{ on: item.fav }"
+        <div class="ml-auto flex items-center gap-2 max-phone:ml-0 max-phone:w-full">
+          <UiIconBtn
+            :active="item.fav"
             :aria-pressed="item.fav"
             aria-label="В избранное"
             title="В избранное"
             @click="toggleFav"
           >
             <UiIcon name="star" />
-          </button>
+          </UiIconBtn>
           <Select
             :model-value="item.status"
             @update:model-value="(v: unknown) => setStatus(v as ItemStatus)"
           >
-            <SelectTrigger class="input" aria-label="Статус">
+            <SelectTrigger aria-label="Статус">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -187,148 +189,160 @@ onUnmounted(() => {
           </Select>
         </div>
       </div>
-    </section>
+    </UiPanel>
 
-    <div class="grid stats-grid detail-grid">
-      <section class="panel sp4">
-        <header>
-          <h2>Прогресс</h2>
-          <span class="meta">{{ t?.unit }}</span>
-        </header>
-        <div class="ring-wrap">
+    <div class="mt-3.5 grid grid-cols-12 gap-3.5">
+      <UiPanel title="Прогресс" :meta="t?.unit ?? ''" class="col-span-4 max-phone:col-span-12">
+        <div class="flex flex-wrap items-center gap-5">
           <template v-if="item.total">
             <ChartRing :value="pct / 100" :label="`${pct}%`" sub="пройдено" />
-            <div>
-              <div class="kpi-value">
-                {{ fInt(item.progress) }}<small> / {{ fInt(item.total) }} {{ t?.unit }}</small>
+            <div class="min-w-0">
+              <div class="num text-kpi font-semibold">
+                {{ fInt(item.progress)
+                }}<small class="font-normal text-faint">
+                  / {{ fInt(item.total) }} {{ t?.unit }}</small
+                >
               </div>
-              <div class="kpi-cap">
+              <div class="mt-1 text-sm text-soft">
                 {{ pct }}% пройдено{{ item.last ? ` · активность ${daysAgo(item.last)}` : "" }}
               </div>
             </div>
           </template>
-          <p v-else>Размер неизвестен — впишите его в поле «Всего» выше через редактирование.</p>
+          <p v-else class="text-sm text-soft">
+            Размер неизвестен — впишите его в поле «Всего» выше через редактирование.
+          </p>
         </div>
 
-        <div class="stepper" style="margin-top: var(--gap)">
+        <div class="mt-[18px] flex flex-wrap items-center gap-2">
           <template v-if="isFilm">
-            <button
+            <Button
               v-if="item.progress >= item.total"
               type="button"
-              class="btn"
+              variant="secondary"
               @click="unwatchFilm"
             >
               Снять отметку
-            </button>
-            <button v-else type="button" class="btn primary" @click="watchFilm">
-              Отметить просмотренным
-            </button>
+            </Button>
+            <Button v-else type="button" @click="watchFilm">Отметить просмотренным</Button>
           </template>
           <template v-else>
-            <button
+            <Button
               v-if="item.progress > 0"
               type="button"
-              class="btn"
+              variant="secondary"
               :aria-label="`Минус один ${t?.unit}`"
               @click="bump(-1)"
             >
               −1
-            </button>
+            </Button>
             <template v-if="item.total && item.progress < item.total">
-              <button
+              <Button
                 type="button"
-                class="btn"
+                variant="secondary"
                 :aria-label="`Плюс один ${t?.unit}`"
                 @click="bump(1)"
               >
                 +1
-              </button>
-              <button type="button" class="btn ghost" @click="bump(5)">+5</button>
+              </Button>
+              <Button type="button" variant="ghost" @click="bump(5)">+5</Button>
             </template>
           </template>
-          <button v-if="item.status !== 'done'" type="button" class="btn primary" @click="finish">
-            Завершить
-          </button>
+          <Button v-if="item.status !== 'done'" type="button" @click="finish">Завершить</Button>
         </div>
-      </section>
+      </UiPanel>
 
-      <section class="panel sp4 facts">
-        <header><h2>О позиции</h2></header>
-        <div class="kv"><span>{{ t?.creator }}</span><b>{{ item.creator }}</b></div>
-        <div class="kv"><span>Год</span><b class="num">{{ item.year || "—" }}</b></div>
-        <div class="kv"><span>Жанр</span><b>{{ item.genre || "—" }}</b></div>
-        <div class="kv"><span>Добавлено</span><b class="num">{{ shortDate(item.added) }}</b></div>
-        <div class="kv">
-          <span>Завершено</span
-          ><b class="num">{{ item.finished ? shortDate(item.finished) : "—" }}</b>
+      <UiPanel title="О позиции" class="col-span-4 max-phone:col-span-12">
+        <div>
+          <div class="flex justify-between gap-3 py-[7px] text-sm">
+            <span class="text-faint">{{ t?.creator }}</span>
+            <b class="text-right font-medium">{{ item.creator }}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+            <span class="text-faint">Год</span>
+            <b class="num text-right font-medium">{{ item.year || "—" }}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+            <span class="text-faint">Жанр</span>
+            <b class="text-right font-medium">{{ item.genre || "—" }}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+            <span class="text-faint">Добавлено</span>
+            <b class="num text-right font-medium">{{ shortDate(item.added) }}</b>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-rule py-[7px] text-sm">
+            <span class="text-faint">Завершено</span>
+            <b class="num text-right font-medium">{{
+              item.finished ? shortDate(item.finished) : "—"
+            }}</b>
+          </div>
         </div>
-      </section>
+      </UiPanel>
 
-      <section class="panel sp4 card-col">
-        <header>
-          <h2>Оценка</h2>
-          <span class="meta">{{ item.rating ? `${item.rating} из 5` : "не оценено" }}</span>
-        </header>
-        <div class="stars" role="group" aria-label="Оценка от 1 до 5">
+      <UiPanel
+        title="Оценка"
+        :meta="item.rating ? `${item.rating} из 5` : 'не оценено'"
+        class="col-span-4 flex flex-col max-phone:col-span-12"
+      >
+        <div class="flex gap-1" role="group" aria-label="Оценка от 1 до 5">
           <button
             v-for="n in 5"
             :key="n"
             type="button"
-            :class="{ on: n <= item.rating }"
+            class="p-0.5 text-faint transition-transform hover:text-accent hover:scale-[1.08]"
+            :class="n <= item.rating ? 'text-accent' : undefined"
             :aria-label="`${n} из 5`"
             @click="setRating(n)"
           >
-            <UiIcon :name="n <= item.rating ? 'starFill' : 'star'" />
+            <UiIcon :name="n <= item.rating ? 'starFill' : 'star'" class="h-[26px] w-[26px]" />
           </button>
         </div>
-        <p class="hint">Оценка попадает в среднюю по типам и в «Лучшее за год».</p>
+        <p class="mt-3 max-w-[30ch] text-sm text-soft">
+          Оценка попадает в среднюю по типам и в «Лучшее за год».
+        </p>
         <div
-          class="kv"
-          style="
-            margin-top: auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: var(--sp-3);
-            border-top: 1px solid var(--rule);
-            padding-top: var(--gap);
-          "
+          class="mt-auto flex items-center justify-between gap-3 border-t border-rule pt-3.5 text-sm"
         >
-          <span>В избранном</span>
+          <span class="text-faint">В избранном</span>
           <Switch
             :model-value="item.fav"
             aria-label="В избранном"
             @update:model-value="toggleFav"
           />
         </div>
-        <div style="padding-top: var(--gap)">
-          <button type="button" class="danger-text" @click="onDelete">{{ deleteLabel }}</button>
+        <div class="pt-3.5">
+          <button
+            type="button"
+            class="cursor-pointer border-0 bg-transparent p-0 text-left text-sm text-negative hover:underline"
+            @click="onDelete"
+          >
+            {{ deleteLabel }}
+          </button>
         </div>
-      </section>
+      </UiPanel>
 
-      <section class="panel sp12 notes">
-        <header>
-          <h2>Заметка</h2>
-          <span class="meta">сохраняется сама</span>
-        </header>
+      <UiPanel title="Заметка" meta="сохраняется сама" class="col-span-12">
         <Textarea
           :model-value="note"
+          class="min-h-24 rounded-inset"
           placeholder="Где остановился, что запомнилось…"
           @update:model-value="onNoteInput"
         />
-        <div class="saved-stamp" aria-live="polite">{{ noteStamp }}</div>
-      </section>
+        <div class="mt-2 min-h-4 text-sm text-faint" aria-live="polite">{{ noteStamp }}</div>
+      </UiPanel>
     </div>
   </template>
 
   <template v-else-if="loading">
-    <div class="empty">Загрузка…</div>
+    <UiEmpty>Загрузка…</UiEmpty>
   </template>
 
   <template v-else>
-    <RouterLink class="back-link" :to="{ name: ROUTES.LIBRARY }">
+    <RouterLink
+      class="mb-2.5 inline-flex items-center gap-1.5 text-sm text-soft hover:text-ink"
+      :to="{ name: ROUTES.LIBRARY }"
+    >
       <UiIcon name="back" />Назад в библиотеку
     </RouterLink>
-    <div class="empty">Такой позиции на полке нет — возможно, её удалили.</div>
+    <UiEmpty>Такой позиции на полке нет — возможно, её удалили.</UiEmpty>
   </template>
 </template>

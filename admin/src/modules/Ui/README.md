@@ -1,7 +1,7 @@
 # Модуль Ui — дизайн-система «Полкушки»
 
 UI-кит приложения: shadcn-vue (Reka UI), адаптированный под дизайн-токены
-`src/app/styles/tokens.css` (мост — `src/app/styles/shadcn.css`), плюс
+`src/app/styles/tailwind.css` (единый Tailwind-файл), плюс
 собственные компоненты бренда. Публичный API — только `src/modules/Ui/index.ts`
 (FEOD: глубокие импорты внутрь модуля запрещены).
 
@@ -17,7 +17,7 @@ UI-кит приложения: shadcn-vue (Reka UI), адаптированны
   `currentColor`, размер 1em. Имена: `brand, menu, search, shield, friends, x,
   plus, star, starFill, back, share, sun, moon, trash, grid, stack, chart`.
 - `components/UiCover.vue` — обложка-«корешок» (классы `.cover`/`.coverlink`
-  из polka.css). Цвет `--cover-N` по хэшу `title+creator` (хэш из демо);
+  из прежней системы). Цвет `--cover-N` по хэшу `title+creator` (хэш из демо);
   `size="s|m"` — монограмма из двух первых слов, `size="l|xl|''"` —
   название + автор; `link` — рендер кнопкой с событием `open`.
 
@@ -44,7 +44,5 @@ function open() {
 
 ## Правила
 
-- Значения — только токены `tokens.css` (сырые цвета/числа в компонентах запрещены).
-- Классы polka.css (`.panel`, `.rows`, `.lib`, `.pill`, …) применяются на страницах;
-  ui-компоненты не дублируют их стили.
+- Значения — только токены `tailwind.css` (сырые цвета/числа в компонентах запрещены).
 - Шрифт Inter 400/500/600 — жирнее 600 нельзя.

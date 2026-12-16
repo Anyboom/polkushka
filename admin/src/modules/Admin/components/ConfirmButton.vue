@@ -3,11 +3,18 @@
  *  включает режим «Точно …?» на 3 секунды, второй — эмитит confirm. */
 import { onBeforeUnmount, ref } from "vue";
 
-const props = defineProps<{
-  label: string;
-  /** Текст в режиме ожидания второго клика */
-  armedLabel: string;
-}>();
+import { Button } from "@/modules/Ui";
+
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    /** Текст в режиме ожидания второго клика */
+    armedLabel: string;
+    /** default — пилюля-кнопка; danger — красный текст-действие */
+    variant?: "default" | "danger";
+  }>(),
+  { variant: "default" },
+);
 
 const emit = defineEmits<{
   (e: "confirm"): void;
@@ -37,7 +44,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <button type="button" @click="onClick">
+  <Button v-if="props.variant === 'default'" type="button" variant="secondary" @click="onClick">
+    {{ armed ? props.armedLabel : props.label }}
+  </Button>
+  <button
+    v-else
+    type="button"
+    class="cursor-pointer border-0 bg-transparent p-0 text-left text-sm text-negative hover:underline"
+    @click="onClick"
+  >
     {{ armed ? props.armedLabel : props.label }}
   </button>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/** Карточки-фильтры по типу (count-cards): «Все» + 4 типа, счётчики из statsAll. */
+/** Карточки-фильтры по типу: «Все» + 4 типа, счётчики из statsAll. */
 import { MEDIA_TYPES, MEDIA_TYPE_KEYS } from "@/common/constants/media";
-import { fInt } from "@/common/utilities/format";
+import { UiCountCard } from "@/modules/Ui";
 
 import type { StatCounts } from "../composables/useMediaStats";
 import type { TypeFilter } from "../types/library.types";
@@ -22,17 +22,18 @@ const CARDS: { key: TypeFilter; label: string }[] = [
 </script>
 
 <template>
-  <div class="count-cards" role="group" aria-label="Фильтр по типу">
-    <button
+  <div
+    class="grid grid-flow-col auto-cols-fr gap-3.5 max-phone:auto-cols-max max-phone:overflow-x-auto max-phone:[scrollbar-width:none]"
+    role="group"
+    aria-label="Фильтр по типу"
+  >
+    <UiCountCard
       v-for="c in CARDS"
       :key="c.key"
-      type="button"
-      class="count-card"
-      :aria-pressed="type === c.key"
-      @click="emit('select', c.key)"
-    >
-      <span class="l">{{ c.label }}</span>
-      <span class="v">{{ fInt(counts[c.key]) }}</span>
-    </button>
+      :label="c.label"
+      :value="counts[c.key]"
+      :pressed="type === c.key"
+      @select="emit('select', c.key)"
+    />
   </div>
 </template>

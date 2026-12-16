@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Сегментированный фильтр по статусу (segmented.wrap) со счётчиками — как в демо. */
+/** Сегментированный фильтр по статусу со счётчиками — как в демо. */
 import { ITEM_STATUS } from "@/common/constants/media";
 import { fInt } from "@/common/utilities/format";
 
@@ -31,11 +31,16 @@ function countOf(key: StatusFilter): number {
 </script>
 
 <template>
-  <div class="segmented wrap" role="group" aria-label="Фильтр по статусу">
+  <div
+    class="inline-flex max-w-full overflow-x-auto rounded-lg bg-raised p-0.5 max-phone:w-full max-phone:[scrollbar-width:none]"
+    role="group"
+    aria-label="Фильтр по статусу"
+  >
     <button
       v-for="s in SEGMENTS"
       :key="s.key"
       type="button"
+      class="h-7 flex-none rounded-md px-2.5 text-soft transition-colors hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
       :aria-pressed="status === s.key"
       @click="emit('select', s.key)"
     >

@@ -1,0 +1,267 @@
+/* ============================================================================
+   tailwind.css — единственный стилевой файл «Полкушки».
+   Tailwind v4: дизайн-токены объявляются через @theme (утилиты цветов, текста,
+   рамок и радиусов), тема — атрибут data-theme на <html> (без вспышки).
+   Компоненты используют только утилиты и примитивы modules/Ui.
+   ============================================================================ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is([data-theme="dark"] *));
+
+/* ---------- токены: светлая тема (значения по умолчанию) ---------- */
+:root {
+  /* поверхности */
+  --ground: #f9fafb; /* фон страницы и шапки */
+  --surface: #ffffff; /* панели, карточки */
+  --raised: #f0f1f4; /* внутренние подложки, hover строк */
+  --active: #eeeeee; /* активный элемент навигации */
+
+  /* линии (края панелей → рабочие линии → контролы) */
+  --line: #e4e5e8;
+  --rule: #f1f2f4;
+  --control: #d1d5db;
+
+  /* текст: три ступени, все ≥ 4.5:1 на своей поверхности */
+  --ink: #111111;
+  --muted: #5f6368;
+  --faint: #6b6b6b;
+
+  /* действие и данные */
+  --accent: #b07209; /* тёмный янтарь: текст/рамки на светлом */
+  --primary: #1d1f20;
+  --primary-ink: #ffffff;
+
+  --positive: #247b50;
+  --negative: #c4242a;
+  --warning: #92400e;
+
+  /* пары «фон + текст» для статус-пилюль */
+  --pos-bg: #dcfae5;
+  --pos-ink: #04250e;
+  --neg-bg: #ffedea;
+  --neg-ink: #831c1e;
+  --warn-bg: #fff7e0;
+  --warn-ink: #92400e;
+  --neutral-bg: #efefef;
+  --neutral-ink: #3d3d3d;
+  --acc-bg: #fdf1d7;
+  --acc-ink: #8a5b06; /* «в работе», админ */
+
+  /* обложки (рисованные): фиксированный набор «корешков» */
+  --cover-1: #384049;
+  --cover-2: #4a423a;
+  --cover-3: #3e4a42;
+  --cover-4: #45484e;
+  --cover-5: #4f3f3a;
+  --cover-6: #3a3f45;
+  --cover-7: #514a41;
+  --cover-8: #444b3f;
+
+  /* графики (читаются чартами через getComputedStyle) */
+  --chart-1: #f2b33d;
+  --chart-2: #8a8f96;
+  --chart-3: #9a9a9a;
+  --chart-muted: #b9b9b9;
+  --chart-span: 0.08;
+  --grid: #e8e8e8;
+  --axis-ink: #5f6368;
+  --ink-solid: #111111;
+
+  /* каркас */
+  --drawer-width: 440px;
+}
+
+/* ---------- токены: тёмная тема (только цвета) ---------- */
+[data-theme="dark"] {
+  --ground: #000000;
+  --surface: #111111;
+  --raised: #222222;
+  --active: #222222;
+
+  --line: #1a1a1a;
+  --rule: #161616;
+  --control: #444444;
+
+  --ink: #ffffff;
+  --muted: #b4b4b4;
+  --faint: #949494;
+
+  --accent: #f2b33d;
+  --primary: #ffffff;
+  --primary-ink: #000000;
+
+  --positive: #3fc07a;
+  --negative: #e5566f;
+  --warning: #e5a93b;
+
+  --pos-bg: #172a1d;
+  --pos-ink: #3fc07a;
+  --neg-bg: #2c1a20;
+  --neg-ink: #e5566f;
+  --warn-bg: #2b2414;
+  --warn-ink: #e5a93b;
+  --neutral-bg: #222222;
+  --neutral-ink: #ffffff;
+  --acc-bg: #2e2612;
+  --acc-ink: #f2b33d;
+
+  --chart-1: #f2b33d;
+  --chart-2: #e6e6e6;
+  --chart-3: #6b6b6b;
+  --chart-muted: #4a4a4a;
+  --chart-span: 0.12;
+  --grid: #2b2b2b;
+  --axis-ink: #b4b4b4;
+  --ink-solid: #ffffff;
+}
+
+/* ---------- утилиты из токенов (Tailwind @theme inline) ---------- */
+@theme inline {
+  /* поверхности и линии */
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-active: var(--active);
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-control: var(--control);
+
+  /* текст */
+  --color-ink: var(--ink);
+  --color-soft: var(--muted);
+  --color-faint: var(--faint);
+
+  /* действие и данные */
+  --color-accent: var(--accent);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+
+  /* статус-пилюли */
+  --color-pos-bg: var(--pos-bg);
+  --color-pos-ink: var(--pos-ink);
+  --color-neg-bg: var(--neg-bg);
+  --color-neg-ink: var(--neg-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-ink: var(--neutral-ink);
+  --color-acc-bg: var(--acc-bg);
+  --color-acc-ink: var(--acc-ink);
+
+  /* обложки и графики */
+  --color-cover-1: var(--cover-1);
+  --color-cover-2: var(--cover-2);
+  --color-cover-3: var(--cover-3);
+  --color-cover-4: var(--cover-4);
+  --color-cover-5: var(--cover-5);
+  --color-cover-6: var(--cover-6);
+  --color-cover-7: var(--cover-7);
+  --color-cover-8: var(--cover-8);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-muted: var(--chart-muted);
+
+  /* радиусы: контролы — пилюли, панели — 20px */
+  --radius-card: 20px;
+  --radius-inset: 12px;
+  --radius-control: 999px;
+  --radius-cover: 3px;
+  --radius-chip: 4px;
+  /* радиусы shadcn поверх нашей системы */
+  --radius-sm: var(--radius-inset);
+  --radius-md: var(--radius-inset);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
+
+  /* кегли «Полкушки» (перекрывают дефолтный text-scale) */
+  --text-xs: 12px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 13px;
+  --text-sm--line-height: 1.45;
+  --text-base: 14px;
+  --text-base--line-height: 1.45;
+  --text-section: 16px;
+  --text-section--line-height: 1.3;
+  --text-title: 20px;
+  --text-title--line-height: 1.2;
+  --text-kpi: 24px;
+  --text-kpi--line-height: 1.15;
+  --text-lead: 30px;
+  --text-lead--line-height: 1.15;
+  --text-display: 28px;
+  --text-display--line-height: 1.2;
+
+  /* шрифт */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* брейкпоинты каркаса: phone 860 / desk 1100 / narrow 640 */
+  --breakpoint-phone: 860px;
+  --breakpoint-desk: 1100px;
+  --breakpoint-narrow: 640px;
+
+  /* семантика shadcn (поверх наших токенов) */
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--acc-bg);
+  --color-accent-foreground: var(--acc-ink);
+  --color-destructive: var(--negative);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--control);
+  --color-input: var(--control);
+  --color-ring: var(--accent);
+  --color-sidebar: var(--ground);
+  --color-sidebar-foreground: var(--ink);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-ink);
+  --color-sidebar-accent: var(--raised);
+  --color-sidebar-accent-foreground: var(--ink);
+  --color-sidebar-border: var(--control);
+  --color-sidebar-ring: var(--accent);
+}
+
+/* ---------- база ---------- */
+@layer base {
+  * {
+    border-color: var(--control);
+    outline-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  }
+  html {
+    color-scheme: light;
+    /* скроллбар всегда резервирует место — страница не прыгает */
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ground font-sans text-base text-ink antialiased;
+  }
+  * {
+    outline-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- утилита: табличные цифры ---------- */
+@utility num {
+  font-variant-numeric: tabular-nums;
+}

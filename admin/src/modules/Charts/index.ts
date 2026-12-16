@@ -1,7 +1,7 @@
 /* Публичный API модуля Charts (FEOD: наружу — только отсюда, глубокие
    импорты внутрь модуля запрещены). Порт графиков ванильного демо
    «Полкушка» (charts.js): пять Vue-компонентов, рисующих SVG/DOM в
-   ref-контейнер, цвета — только из CSS-переменных tokens.css. */
+   ref-контейнер, цвета — только из CSS-переменных (токены в app/styles/tailwind.css). */
 
 export { default as ChartBars } from "./components/ChartBars.vue";
 export { default as ChartLine } from "./components/ChartLine.vue";

@@ -1,7 +1,4 @@
-import "./styles/shadcn.css";
-import "./styles/app.css";
-import "./styles/tokens.css";
-import "./styles/polka.css";
+import "./styles/tailwind.css";
 
 import { createApp } from "vue";
 import { VueQueryPlugin } from "@tanstack/vue-query";

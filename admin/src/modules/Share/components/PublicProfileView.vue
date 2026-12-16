@@ -4,11 +4,11 @@
  *  полка. Все агрегаты считаются на клиенте из списка, как в демо. */
 import { computed } from "vue";
 import type { MediaItem } from "@/common/types/media";
-import { ITEM_STATUS, MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
+import { MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
 import { fDec, fInt } from "@/common/utilities/format";
 import { ChartBars } from "@/modules/Charts";
 import { doingOf, statsAll, weeklyBins } from "@/modules/Library";
-import { UiCover } from "@/modules/Ui";
+import { UiCover, UiEmpty, UiKpi, UiKpiStrip, UiPanel, UiPill, UiProgress } from "@/modules/Ui";
 
 const props = withDefaults(
   defineProps<{
@@ -17,8 +17,10 @@ const props = withDefaults(
     showTodo?: boolean | null;
     /** Добавка к мете недельной панели: «10 недель · <heading>» */
     heading?: string;
+    /** Гостевая страница: полка автошириной 170–210px вместо 4 равных колонок */
+    pub?: boolean;
   }>(),
-  { showTodo: null, heading: "" },
+  { showTodo: null, heading: "", pub: false },
 );
 
 const stats = computed(() => statsAll(props.list));
@@ -48,130 +50,155 @@ const rows = computed(() =>
   ),
 );
 
-/** Прогресс в процентах; null — размер неизвестен (колонка «na») */
+/** Доля прогресса 0..1 для трека полки; 0 — размер неизвестен */
+function fracOf(i: MediaItem): number {
+  return i.total ? i.progress / i.total : 0;
+}
+
+/** Прогресс в процентах; null — размер неизвестен (в таблице прочерк) */
 function pctOf(i: MediaItem): number | null {
   return i.total ? Math.round((i.progress / i.total) * 100) : null;
 }
 </script>
 
 <template>
-  <!-- KPI-лента: lead-значение первой карточки крупнее (--fs-lead), как в демо -->
-  <div class="kpis" style="margin-bottom: var(--gap)">
-    <div class="kpi">
-      <div class="kpi-label">В работе</div>
-      <div class="kpi-value" style="font-size: var(--fs-lead)">{{ fInt(stats.doing) }}</div>
-      <div class="kpi-cap">из {{ fInt(stats.counts.all) }} позиций</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Завершено за год</div>
-      <div class="kpi-value">{{ fInt(stats.doneYear) }}</div>
-      <div class="kpi-cap">с 1 января 2026</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Запланировано</div>
-      <div v-if="hiddenTodo" class="kpi-value">—</div>
-      <div v-else class="kpi-value">{{ fInt(stats.todo) }}</div>
-      <div class="kpi-cap">{{ hiddenTodo ? "скрыто владельцем" : "ждут очереди" }}</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Средняя оценка</div>
-      <div class="kpi-value">{{ stats.avgRating == null ? "—" : fDec(stats.avgRating) }}</div>
-      <div class="kpi-cap">у завершённых из 5</div>
-    </div>
-  </div>
+  <!-- KPI-лента: lead-значение первой карточки крупнее, как в демо -->
+  <UiKpiStrip class="mb-3.5">
+    <UiKpi label="В работе" lead :cap="`из ${fInt(stats.counts.all)} позиций`">
+      {{ fInt(stats.doing) }}
+    </UiKpi>
+    <UiKpi label="Завершено за год" cap="с 1 января 2026">{{ fInt(stats.doneYear) }}</UiKpi>
+    <UiKpi label="Запланировано" :cap="hiddenTodo ? 'скрыто владельцем' : 'ждут очереди'">
+      {{ hiddenTodo ? "—" : fInt(stats.todo) }}
+    </UiKpi>
+    <UiKpi label="Средняя оценка" cap="у завершённых из 5">
+      {{ stats.avgRating == null ? "—" : fDec(stats.avgRating) }}
+    </UiKpi>
+  </UiKpiStrip>
 
-  <section class="panel">
-    <header>
-      <h2>Сейчас на полке</h2>
-      <span class="meta">{{ fInt(stats.doing) }} в работе</span>
-    </header>
-    <div v-if="shelf.length" class="shelf">
-      <div v-for="i in shelf" :key="i.id" class="cell">
-        <UiCover :item="i" size="l" />
-        <span class="track"><i :style="{ width: (pctOf(i) ?? 0) + '%' }" /></span>
-        <span class="cap">
-          <span v-if="i.total"
-            >{{ fInt(i.progress) }} / {{ fInt(i.total) }} {{ MEDIA_TYPES[i.type].unit }}</span
-          >
-          <span v-else>—</span>
-        </span>
-      </div>
-    </div>
-    <div v-else class="empty">
-      На момент ссылки ничего не читалось и не игралось — всё завершено.
-    </div>
-  </section>
-
-  <section class="panel" style="margin-top: var(--gap)">
-    <header>
-      <h2>Завершено по неделям</h2>
-      <span class="meta">{{ weeklyMeta }}</span>
-    </header>
-    <ChartBars
-      :labels="weekly.labels"
-      :values="weekly.values"
-      :highlight="weeklyHighlight"
-      :height="210"
-      :format="fInt"
-    />
-  </section>
-
-  <section class="panel" style="margin-top: var(--gap)">
-    <header>
-      <h2>Вся полка</h2>
-      <span class="meta num">{{ fInt(list.length) }} позиций</span>
-    </header>
-    <div class="table-wrap">
-      <table class="lib">
-        <thead>
-          <tr>
-            <th aria-label="Обложка"></th>
-            <th>Название</th>
-            <th>Статус</th>
-            <th class="num"><span>Прогресс</span></th>
-            <th class="num"><span>Оценка</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <!-- Снимок — только чтение, курсор default (как в демо) -->
-          <tr v-for="i in rows" :key="i.id" style="cursor: default">
-            <td class="c-cover"><UiCover :item="i" size="s" /></td>
-            <td class="c-name">
-              <span class="who">
-                <b>{{ i.title }}</b>
-                <span>{{ i.year ? `${i.creator} · ${i.year}` : i.creator }}</span>
-              </span>
-            </td>
-            <td class="c-status">
-              <span class="pill" :class="ITEM_STATUS[i.status].pill || undefined">{{
-                ITEM_STATUS[i.status].label
-              }}</span>
-            </td>
-            <td class="c-prog num prog" :class="{ na: pctOf(i) == null }">
-              <span class="t">
-                <template v-if="i.total">
-                  {{ fInt(i.progress) }}
-                  <small>/ {{ fInt(i.total) }} {{ MEDIA_TYPES[i.type].unit }}</small>
-                </template>
-                <template v-else><span class="na">—</span></template>
-              </span>
-              <span v-if="pctOf(i) != null" class="track"
-                ><i :style="{ width: (pctOf(i) ?? 0) + '%' }"
-              /></span>
-            </td>
-            <td class="c-rating num">
-              <span
-                v-if="i.rating"
-                class="num"
-                :style="{ color: i.rating === 5 ? 'var(--accent)' : 'inherit', fontWeight: 500 }"
+  <div class="grid gap-3.5">
+    <UiPanel title="Сейчас на полке" :meta="`${fInt(stats.doing)} в работе`">
+      <div
+        v-if="shelf.length"
+        class="grid gap-3.5"
+        :class="
+          pub
+            ? 'grid-cols-[repeat(auto-fill,minmax(170px,210px))] justify-between gap-x-6'
+            : 'grid-cols-4 max-phone:grid-cols-2 max-narrow:grid-cols-2'
+        "
+      >
+        <div v-for="i in shelf" :key="i.id" class="grid min-w-0 gap-2">
+          <UiCover :item="i" size="l" />
+          <UiProgress :value="fracOf(i)" />
+          <span class="num flex justify-between gap-2 text-sm text-faint whitespace-nowrap">
+            <span class="min-w-0 truncate">
+              <template v-if="i.total"
+                >{{ fInt(i.progress) }} / {{ fInt(i.total) }}
+                {{ MEDIA_TYPES[i.type].unit }}</template
               >
-                {{ i.rating }}<small style="color: var(--faint)"> / 5</small>
-              </span>
-              <span v-else class="na">—</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+              <template v-else>—</template>
+            </span>
+          </span>
+        </div>
+      </div>
+      <UiEmpty v-else> На момент ссылки ничего не читалось и не игралось — всё завершено. </UiEmpty>
+    </UiPanel>
+
+    <UiPanel title="Завершено по неделям" :meta="weeklyMeta">
+      <ChartBars
+        :labels="weekly.labels"
+        :values="weekly.values"
+        :highlight="weeklyHighlight"
+        :height="210"
+        :format="fInt"
+      />
+    </UiPanel>
+
+    <UiPanel title="Вся полка" :meta="`${fInt(list.length)} позиций`">
+      <div class="overflow-x-auto">
+        <table class="num w-full border-collapse">
+          <thead class="max-phone:hidden">
+            <tr>
+              <th
+                aria-label="Обложка"
+                class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint"
+              ></th>
+              <th class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint">
+                Название
+              </th>
+              <th class="px-2 pb-2 text-left text-xs font-normal whitespace-nowrap text-faint">
+                Статус
+              </th>
+              <th class="px-2 pb-2 text-right text-xs font-normal whitespace-nowrap text-faint">
+                Прогресс
+              </th>
+              <th class="px-2 pb-2 text-right text-xs font-normal whitespace-nowrap text-faint">
+                Оценка
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Снимок — только чтение, курсор default (как в демо) -->
+            <tr
+              v-for="i in rows"
+              :key="i.id"
+              class="cursor-default transition-colors hover:bg-raised max-phone:grid max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:h-auto max-phone:border-t max-phone:border-rule max-phone:first:border-t-0"
+            >
+              <td
+                class="border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:1/1/span_2/1]"
+              >
+                <UiCover :item="i" size="s" />
+              </td>
+              <td
+                class="border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:1/2]"
+              >
+                <span class="grid min-w-0 gap-px">
+                  <b class="truncate font-medium">{{ i.title }}</b>
+                  <span class="truncate text-xs text-faint">{{
+                    i.year ? `${i.creator} · ${i.year}` : i.creator
+                  }}</span>
+                </span>
+              </td>
+              <td
+                class="border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:2/2] max-phone:justify-self-start"
+              >
+                <UiPill :status="i.status" />
+              </td>
+              <td
+                class="border-t border-rule px-2 py-2 align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:2/3/3/5]"
+              >
+                <div
+                  class="grid min-w-[130px] gap-1 justify-items-end content-center max-phone:min-w-0 max-phone:justify-items-start"
+                >
+                  <span
+                    v-if="i.total"
+                    class="flex justify-end gap-[3px] whitespace-nowrap max-phone:justify-start"
+                  >
+                    {{ fInt(i.progress) }}
+                    <small class="font-normal text-faint"
+                      >/ {{ fInt(i.total) }} {{ MEDIA_TYPES[i.type].unit }}</small
+                    >
+                  </span>
+                  <span v-else class="flex justify-end max-phone:justify-start">—</span>
+                  <UiProgress v-if="pctOf(i) != null" :value="fracOf(i)" thin />
+                </div>
+              </td>
+              <td
+                class="border-t border-rule px-2 py-2 text-right align-middle max-phone:border-t-0 max-phone:p-0 max-phone:[grid-area:1/3]"
+              >
+                <span
+                  v-if="i.rating"
+                  class="font-medium"
+                  :class="i.rating === 5 ? 'text-accent' : undefined"
+                >
+                  {{ i.rating }}<small class="font-normal text-faint"> / 5</small>
+                </span>
+                <span v-else class="max-phone:hidden">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </UiPanel>
+  </div>
 </template>

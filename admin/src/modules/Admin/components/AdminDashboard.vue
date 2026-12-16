@@ -8,6 +8,7 @@ import { MEDIA_TYPES } from "@/common/constants/media";
 import type { MediaType } from "@/common/types/media";
 import { fInt, mondayOf, parseIso } from "@/common/utilities/format";
 import { ChartBarList, ChartBars } from "@/modules/Charts";
+import { Button, UiKpi, UiKpiStrip, UiPanel } from "@/modules/Ui";
 
 import { isRecent, useAdminShares, useAdminUsers } from "../composables/useAdmin";
 
@@ -73,77 +74,70 @@ function goTab(tab: string): void {
 </script>
 
 <template>
-  <div class="title-row">
+  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
     <div>
-      <h1>Админ-панель</h1>
-      <p class="sub">
+      <h1 class="text-title font-semibold tracking-[-0.01em]">Админ-панель</h1>
+      <p class="mt-1 text-soft">
         {{ fInt(kpis.users) }} пользователей · {{ fInt(kpis.items) }} позиций на всех полках ·
         {{ fInt(kpis.banned) }} заблокировано
       </p>
     </div>
   </div>
 
-  <div class="kpis" style="margin-bottom: var(--gap)">
-    <div class="kpi">
-      <div class="kpi-label">Пользователи</div>
-      <div class="kpi-value" style="font-size: var(--fs-lead)">{{ fInt(kpis.users) }}</div>
-      <div class="kpi-cap">{{ fInt(kpis.admins) }} админов</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Новые за 7 дней</div>
-      <div class="kpi-value">{{ fInt(kpis.new7) }}</div>
-      <div class="kpi-cap">с прошлой недели</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Позиции</div>
-      <div class="kpi-value">{{ fInt(kpis.items) }}</div>
-      <div class="kpi-cap">на всех полках</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Публичные ссылки</div>
-      <div class="kpi-value">{{ fInt(kpis.shares) }}</div>
-      <div class="kpi-cap">активных {{ fInt(kpis.activeShares) }}</div>
-    </div>
+  <div class="mb-3.5">
+    <UiKpiStrip>
+      <UiKpi label="Пользователи" :lead="true">{{ fInt(kpis.users) }}</UiKpi>
+      <UiKpi label="Новые за 7 дней" cap="с прошлой недели">{{ fInt(kpis.new7) }}</UiKpi>
+      <UiKpi label="Позиции" cap="на всех полках">{{ fInt(kpis.items) }}</UiKpi>
+      <UiKpi label="Публичные ссылки" :cap="`активных ${fInt(kpis.activeShares)}`">
+        {{ fInt(kpis.shares) }}
+      </UiKpi>
+    </UiKpiStrip>
   </div>
 
-  <div class="stats-grid">
-    <section class="panel sp6">
-      <header>
-        <h2>Регистрации по неделям</h2>
-        <span class="meta">10 недель</span>
-      </header>
-      <ChartBars :labels="regs.labels" :values="regs.values" />
-    </section>
-
-    <section class="panel sp6">
-      <header>
-        <h2>Самые популярные позиции</h2>
-        <span class="meta">у скольких на полке</span>
-      </header>
-      <ChartBarList :rows="top" />
-    </section>
-
-    <section class="panel sp6">
-      <header>
-        <h2>Типы медиа</h2>
-        <span class="meta">позиций в коллекциях</span>
-      </header>
-      <ChartBarList :rows="byType" />
-    </section>
-
-    <section class="panel sp6">
-      <header><h2>Быстрые действия</h2></header>
-      <div style="display: grid; gap: 10px">
-        <button type="button" class="btn" @click="goTab('users')">
-          Пользователи — {{ fInt(kpis.users) }}
-        </button>
-        <button type="button" class="btn" @click="goTab('shares')">
-          Публичные профили — {{ fInt(kpis.shares) }}
-        </button>
-        <button type="button" class="btn" @click="goTab('system')">
-          Экспорт и журнал действий
-        </button>
+  <div class="grid grid-cols-12 gap-3.5">
+    <UiPanel
+      title="Регистрации по неделям"
+      meta="10 недель"
+      class="col-span-6 max-phone:col-span-12"
+    >
+      <div class="relative min-w-0">
+        <ChartBars :labels="regs.labels" :values="regs.values" />
       </div>
-    </section>
+    </UiPanel>
+
+    <UiPanel
+      title="Самые популярные позиции"
+      meta="у скольких на полке"
+      class="col-span-6 max-phone:col-span-12"
+    >
+      <div class="relative min-w-0">
+        <ChartBarList :rows="top" />
+      </div>
+    </UiPanel>
+
+    <UiPanel
+      title="Типы медиа"
+      meta="позиций в коллекциях"
+      class="col-span-6 max-phone:col-span-12"
+    >
+      <div class="relative min-w-0">
+        <ChartBarList :rows="byType" />
+      </div>
+    </UiPanel>
+
+    <UiPanel title="Быстрые действия" class="col-span-6 max-phone:col-span-12">
+      <div class="grid gap-2.5">
+        <Button type="button" variant="secondary" @click="goTab('users')">
+          Пользователи — {{ fInt(kpis.users) }}
+        </Button>
+        <Button type="button" variant="secondary" @click="goTab('shares')">
+          Публичные профили — {{ fInt(kpis.shares) }}
+        </Button>
+        <Button type="button" variant="secondary" @click="goTab('system')">
+          Экспорт и журнал действий
+        </Button>
+      </div>
+    </UiPanel>
   </div>
 </template>
