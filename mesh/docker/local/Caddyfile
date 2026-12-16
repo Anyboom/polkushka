@@ -1,0 +1,7 @@
+api.localhost {
+	reverse_proxy backend:3000
+}
+
+admin.localhost {
+	reverse_proxy admin:5173
+}

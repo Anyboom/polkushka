@@ -1,0 +1,20 @@
+name: polkushka
+
+services:
+  backend:
+    image: oven/bun:1
+    container_name: polkushka-backend
+    working_dir: /app
+    command: sh -c "bun install && bun --bun run start:dev"
+    user: "1000:1000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-polkushka}:${POSTGRES_PASSWORD:-polkushka}@postgres:5432/${POSTGRES_DB:-polkushka}
+    volumes:
+      - ../..:/app
+    networks:
+      - mesh
+
+networks:
+  mesh:
+    name: polkushka-mesh

@@ -1,0 +1,19 @@
+name: polkushka
+
+services:
+  admin:
+    image: oven/bun:1
+    container_name: polkushka-admin
+    working_dir: /app
+    command: sh -c "bun install && bun run dev -- --host 0.0.0.0"
+    user: "1000:1000"
+    environment:
+      NODE_ENV: development
+    volumes:
+      - ../..:/app
+    networks:
+      - mesh
+
+networks:
+  mesh:
+    name: polkushka-mesh
