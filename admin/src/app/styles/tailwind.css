@@ -265,3 +265,38 @@
 @utility num {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- смена темы «волной» через View Transitions API ----------
+   Снапшот старой темы лежит снизу; новый раскрывается окружностью из
+   левого нижнего угла страницы до её дальнего угла (--vt-r). */
+@keyframes theme-sweep {
+  from {
+    clip-path: circle(0% at 0% 100%);
+  }
+  to {
+    clip-path: circle(calc(var(--vt-r, 140vh) + 1px) at 0% 100%);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-sweep 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* движение отключено — переключение без анимации */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
