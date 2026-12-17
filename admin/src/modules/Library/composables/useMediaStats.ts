@@ -165,11 +165,11 @@ export function statsAll(list: MediaItem[]): MediaStats {
   };
 }
 
-/** Цели года: по каждому типу — цель из MEDIA_TYPES и завершённое за год */
-export function goals(list: MediaItem[]): GoalRow[] {
+/** Цели года: по каждому типу — цель пользователя (или дефолт) и завершённое за год */
+export function goals(list: MediaItem[], map?: Record<string, number>): GoalRow[] {
   return MEDIA_TYPE_KEYS.map((type) => ({
     label: MEDIA_TYPES[type].many,
-    planned: MEDIA_TYPES[type].goal,
+    planned: map?.[type] ?? MEDIA_TYPES[type].goal,
     spent: list.filter((i) => i.type === type && i.status === "done" && inTrackingYear(i.finished))
       .length,
   }));
@@ -180,13 +180,16 @@ export function formatAvg(avg: number | null): string {
   return avg == null ? "—" : fDec(avg);
 }
 
-/** Реактивная обёртка: все агрегаты как computed от списка */
-export function useMediaStats(items: Ref<MediaItem[]>) {
+/** Реактивная обёртка: все агрегаты как computed от списка; goalMap — цели пользователя */
+export function useMediaStats(
+  items: Ref<MediaItem[]>,
+  goalMap?: Ref<Record<string, number> | undefined>,
+) {
   const stats: ComputedRef<MediaStats> = computed(() => statsAll(items.value));
   const weekly: ComputedRef<Bins> = computed(() => weeklyBins(items.value));
   const months: ComputedRef<Bins> = computed(() => monthBins(items.value));
   const genres: ComputedRef<GenreCount[]> = computed(() => genreCounts(items.value));
-  const goalRows: ComputedRef<GoalRow[]> = computed(() => goals(items.value));
+  const goalRows: ComputedRef<GoalRow[]> = computed(() => goals(items.value, goalMap?.value));
   const doing: ComputedRef<MediaItem[]> = computed(() => doingOf(items.value));
   const todo: ComputedRef<MediaItem[]> = computed(() => todoOf(items.value));
   const doneYear: ComputedRef<MediaItem[]> = computed(() => doneYearOf(items.value));

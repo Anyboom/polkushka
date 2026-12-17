@@ -29,6 +29,11 @@ export const CreateItemSchema = v.object({
 
 /** PATCH /items/:id */
 export const UpdateItemSchema = v.object({
+  type: v.optional(MediaTypeSchema),
+  title: v.optional(v.pipe(v.string(), v.minLength(1, "title не может быть пустым"))),
+  creator: v.optional(v.string()),
+  year: v.optional(v.nullable(NonNegInt)),
+  genre: v.optional(v.string()),
   total: v.optional(NonNegInt),
   progress: v.optional(NonNegInt),
   status: v.optional(ItemStatusSchema),
@@ -37,9 +42,25 @@ export const UpdateItemSchema = v.object({
   notes: v.optional(v.string()),
 });
 
-/** PATCH /me */
+/** PATCH /me — только имя */
 export const RenameMeSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, "name не может быть пустым")),
+});
+
+/** Цели года: положительные целые по каждому типу */
+const GoalValue = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(1, "Минимум 1"),
+  v.maxValue(500, "Максимум 500"),
+);
+
+/** PATCH /me/goals */
+export const GoalsSchema = v.object({
+  book: GoalValue,
+  series: GoalValue,
+  film: GoalValue,
+  game: GoalValue,
 });
 
 /** POST /login */

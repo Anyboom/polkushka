@@ -5,23 +5,38 @@ import { http } from "msw/http";
 
 import { db, me, sessionUser } from "../data/state";
 import type { UserRow } from "../data/types";
+import { MEDIA_TYPE_KEYS, MEDIA_TYPES } from "@/common/constants/media";
 import { badRequest, forbidden, noContent, ok, readBody, unauthorized } from "./shared";
-import { LoginSchema, RegisterSchema, RenameMeSchema } from "./schemas";
+import { GoalsSchema, LoginSchema, RegisterSchema, RenameMeSchema } from "./schemas";
 
-const ROLES_PAYLOAD = (row: UserRow) => ({ id: row.id, name: row.name, username: row.username });
+/** Полный payload текущего пользователя: id, имя, логин и эффективные цели */
+function mePayload(row: UserRow) {
+  const goals =
+    row.goals ?? Object.fromEntries(MEDIA_TYPE_KEYS.map((t) => [t, MEDIA_TYPES[t].goal]));
+  return { id: row.id, name: row.name, username: row.username, goals };
+}
 
 export const sessionHandlers = [
   http.get("*/api/me", () => {
     const row = sessionUser();
     if (!row) return unauthorized("Нет активной сессии");
-    return ok(ROLES_PAYLOAD(row));
+    return ok(mePayload(row));
   }),
 
   http.patch("*/api/me", async ({ request }) => {
     const result = await readBody(request, RenameMeSchema);
     if (!result.ok) return badRequest(result.error);
     me().name = result.data.name;
-    return ok(ROLES_PAYLOAD(me()));
+    return ok(mePayload(me()));
+  }),
+
+  http.patch("*/api/me/goals", async ({ request }) => {
+    const row = sessionUser();
+    if (!row) return unauthorized("Нет активной сессии");
+    const result = await readBody(request, GoalsSchema);
+    if (!result.ok) return badRequest(result.error);
+    row.goals = result.data;
+    return ok(mePayload(row));
   }),
 
   http.post("*/api/login", async ({ request }) => {
@@ -36,7 +51,7 @@ export const sessionHandlers = [
     if (user.banned)
       return forbidden(`Аккаунт заблокирован: ${user.bannedReason || "нарушение правил"}`);
     db().session = user.id;
-    return ok(ROLES_PAYLOAD(user));
+    return ok(mePayload(user));
   }),
 
   http.post("*/api/register", async ({ request }) => {
@@ -64,7 +79,7 @@ export const sessionHandlers = [
     };
     db().users.push(row);
     db().session = row.id;
-    return ok(ROLES_PAYLOAD(row), 201);
+    return ok(mePayload(row), 201);
   }),
 
   http.post("*/api/logout", () => {

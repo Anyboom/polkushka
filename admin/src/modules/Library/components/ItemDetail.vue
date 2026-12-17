@@ -26,6 +26,8 @@ import {
 } from "@/modules/Ui";
 
 import { useDeleteItem, useUpdateItem } from "../composables/useLibrary";
+
+import EditItemSheet from "./EditItemSheet.vue";
 import type { ItemStatus, MediaItem } from "@/common/types/media";
 
 const props = defineProps<{
@@ -36,6 +38,7 @@ const props = defineProps<{
 
 const router = useRouter();
 const updateItem = useUpdateItem();
+const editOpen = ref(false);
 const deleteItemMutation = useDeleteItem();
 
 const t = computed(() => (props.item ? MEDIA_TYPES[props.item.type] : null));
@@ -165,6 +168,9 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="ml-auto flex items-center gap-2 max-phone:ml-0 max-phone:w-full">
+          <UiIconBtn aria-label="Редактировать" title="Редактировать" @click="editOpen = true">
+            <UiIcon name="edit" />
+          </UiIconBtn>
           <UiIconBtn
             :active="item.fav"
             :aria-pressed="item.fav"
@@ -217,7 +223,7 @@ onUnmounted(() => {
           </div>
         </template>
         <p v-else class="text-sm text-soft">
-          Размер неизвестен — впишите его в поле «Всего» выше через редактирование.
+          Размер неизвестен — задайте его через редактирование карточки.
         </p>
 
         <div class="mt-auto flex flex-wrap items-center gap-2 pt-[18px]">
@@ -337,6 +343,8 @@ onUnmounted(() => {
         <div class="mt-2 min-h-4 text-sm text-faint" aria-live="polite">{{ noteStamp }}</div>
       </UiPanel>
     </div>
+
+    <EditItemSheet v-model:open="editOpen" :item="item" />
   </template>
 
   <template v-else-if="loading">

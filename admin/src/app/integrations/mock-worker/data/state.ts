@@ -1,9 +1,12 @@
 /** Хранилище мока: ленивый сид, доступ к текущему пользователю и каталогу. */
 import type { MediaItem } from "@/common/types/media";
 
+import { MEDIA_TYPE_KEYS, MEDIA_TYPES } from "@/common/constants/media";
+
 import { genCatalog } from "./catalog";
 import { SEED } from "./shelf-seed";
 import type { FriendLinks, MockState, SharePrefs, UserRow } from "./types";
+import type { GoalMap } from "./types";
 
 export const AUDIT_LIMIT = 60;
 
@@ -29,6 +32,7 @@ export function db(): MockState {
     items: SEED.map((item) => ({ ...item })),
     sharePrefs: { ...DEFAULT_PREFS },
     friendLinks: { friends: ["u5", "u9"], incoming: ["u12"], outgoing: [] },
+    goals: Object.fromEntries(MEDIA_TYPE_KEYS.map((t) => [t, MEDIA_TYPES[t].goal])) as GoalMap,
   };
   state = {
     users: [me, ...generated.users],

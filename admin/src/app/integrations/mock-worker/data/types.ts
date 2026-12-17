@@ -1,7 +1,10 @@
 /** Типы хранилища мок-бэкенда «Полкушки» (контракт совпадает с db/schema.sql). */
-import type { MediaItem } from "@/common/types/media";
+import type { MediaItem, MediaType } from "@/common/types/media";
 
 export type Role = "admin" | "user";
+
+/** Цели года по типам медиа (при отсутствии — дефолты MEDIA_TYPES) */
+export type GoalMap = Record<MediaType, number>;
 
 export interface SharePrefs {
   name: string;
@@ -32,6 +35,8 @@ export interface UserRow {
   sharePrefs?: SharePrefs;
   /** только у текущего пользователя u0 */
   friendLinks?: FriendLinks;
+  /** только у текущего пользователя u0 */
+  goals?: GoalMap;
 }
 
 export interface ShareRow {

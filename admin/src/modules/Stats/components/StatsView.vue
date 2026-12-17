@@ -18,6 +18,7 @@ import {
   useItems,
   useMediaStats,
 } from "@/modules/Library";
+import { useSession } from "@/modules/Session";
 import {
   Button,
   UiCover,
@@ -29,12 +30,18 @@ import {
   buttonVariants,
 } from "@/modules/Ui";
 
+import GoalsDialog from "./GoalsDialog.vue";
+
 const router = useRouter();
 
 const itemsQuery = useItems();
 const items = computed(() => itemsQuery.data.value ?? []);
 
-const { stats, months, genres, goals, doneYear } = useMediaStats(items);
+const { user } = useSession();
+const goalMap = computed(() => user.value?.goals);
+const { stats, months, genres, goals, doneYear } = useMediaStats(items, goalMap);
+
+const goalsOpen = ref(false);
 
 const maxGenre = computed(() => Math.max(0, ...genres.value.map((g) => g.value)));
 
@@ -132,6 +139,13 @@ async function onReset() {
       meta="сколько закрыто к цели"
       class="col-span-8 max-phone:col-span-12"
     >
+      <template #header>
+        <h2 class="text-section font-semibold leading-[1.3]">Цели года</h2>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-faint">сколько закрыто к цели</span>
+          <Button size="xs" variant="ghost" @click="goalsOpen = true">Изменить</Button>
+        </div>
+      </template>
       <UiRows>
         <div v-for="g in goals" :key="g.label" class="grid gap-2 py-2.5">
           <div class="flex items-baseline justify-between gap-3">
@@ -231,6 +245,8 @@ async function onReset() {
       </UiRows>
       <UiEmpty v-else>Оценок пока нет — откройте позицию и поставьте первую.</UiEmpty>
     </UiPanel>
+
+    <GoalsDialog v-model:open="goalsOpen" :goals="user?.goals ?? {}" />
 
     <UiPanel class="col-span-12 max-phone:col-span-12">
       <div class="flex flex-wrap items-center justify-between gap-6">

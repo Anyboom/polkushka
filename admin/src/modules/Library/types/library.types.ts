@@ -40,12 +40,17 @@ export interface CreateItemDto {
   status?: ItemStatus;
 }
 
-/** PATCH /items/:id — частичное обновление */
+/** PATCH /items/:id — частичное обновление (включая правку карточки позиции) */
 export interface UpdateItemDto {
+  type?: MediaType;
+  title?: string;
+  creator?: string;
+  year?: number | null;
+  genre?: string;
+  total?: number;
   progress?: number;
   status?: ItemStatus;
   rating?: number;
   fav?: boolean;
   notes?: string;
-  total?: number;
 }

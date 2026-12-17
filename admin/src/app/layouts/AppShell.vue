@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
+import RenameDialog from "./RenameDialog.vue";
 import { useTheme } from "@/modules/Theme";
 import { useSession, useLogout } from "@/modules/Session";
 import { useFriendRequestsCount } from "@/modules/Friends";
@@ -28,6 +29,7 @@ const { theme, toggle } = useTheme();
 const { user } = useSession();
 const { data: requestsCount } = useFriendRequestsCount();
 const logout = useLogout();
+const renameOpen = ref(false);
 
 /** Выход: чистим кэш и уводим на страницу входа (гард подхватит 401) */
 async function onLogout(): Promise<void> {
@@ -103,6 +105,7 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
                 <span class="text-xs font-normal text-faint">@{{ user?.username }}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem @click="renameOpen = true">Переименовать</DropdownMenuItem>
               <DropdownMenuItem variant="destructive" @click="onLogout">Выйти</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -117,6 +120,8 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
         </div>
       </div>
     </aside>
+
+    <RenameDialog v-model:open="renameOpen" />
 
     <div class="min-w-0">
       <header

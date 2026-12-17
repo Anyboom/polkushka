@@ -6,7 +6,7 @@ import { computed } from "vue";
 
 import { MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
-import { fInt } from "@/common/utilities/format";
+import { TRACKING_YEAR, fInt } from "@/common/utilities/format";
 import { doingOf, formatAvg, statsAll, weeklyBins } from "@/modules/Library";
 import {
   UiCover,
@@ -83,7 +83,9 @@ function progressOf(i: MediaItem): number {
         <UiKpi label="В работе" :cap="`из ${fInt(stats.counts.all)} позиций`">
           {{ fInt(stats.doing) }}
         </UiKpi>
-        <UiKpi label="Завершено за год" cap="с 1 января 2026">{{ fInt(stats.doneYear) }}</UiKpi>
+        <UiKpi label="Завершено за год" :cap="`с 1 января ${TRACKING_YEAR}`">{{
+          fInt(stats.doneYear)
+        }}</UiKpi>
         <UiKpi label="Запланировано" cap="ждут очереди">{{ fInt(stats.todo) }}</UiKpi>
         <UiKpi label="Средняя оценка" cap="у завершённых из 5">
           {{ formatAvg(stats.avgRating) }}

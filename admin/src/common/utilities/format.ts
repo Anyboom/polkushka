@@ -49,7 +49,8 @@ export function mondayOf(d: Date): Date {
 }
 
 /** Годы считаются по календарю «Полкушки»: 2026 */
-export const TRACKING_YEAR = 2026;
+/** Календарный год «Полкушки» — текущий год на момент запуска приложения */
+export const TRACKING_YEAR = new Date().getFullYear();
 
 export function inTrackingYear(s: string | null): boolean {
   return !!s && s.startsWith(String(TRACKING_YEAR));

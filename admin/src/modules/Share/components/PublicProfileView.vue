@@ -5,7 +5,7 @@
 import { computed } from "vue";
 import type { MediaItem } from "@/common/types/media";
 import { MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
-import { fDec, fInt } from "@/common/utilities/format";
+import { TRACKING_YEAR, fDec, fInt } from "@/common/utilities/format";
 import { doingOf, statsAll, weeklyBins } from "@/modules/Library";
 import {
   UiCover,
@@ -66,7 +66,9 @@ function pctOf(i: MediaItem): number | null {
     <UiKpi label="В работе" lead :cap="`из ${fInt(stats.counts.all)} позиций`">
       {{ fInt(stats.doing) }}
     </UiKpi>
-    <UiKpi label="Завершено за год" cap="с 1 января 2026">{{ fInt(stats.doneYear) }}</UiKpi>
+    <UiKpi label="Завершено за год" :cap="`с 1 января ${TRACKING_YEAR}`">{{
+      fInt(stats.doneYear)
+    }}</UiKpi>
     <UiKpi label="Запланировано" :cap="hiddenTodo ? 'скрыто владельцем' : 'ждут очереди'">
       {{ hiddenTodo ? "—" : fInt(stats.todo) }}
     </UiKpi>

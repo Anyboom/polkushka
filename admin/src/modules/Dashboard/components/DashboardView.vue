@@ -6,7 +6,7 @@
  *  вёрстка здесь, навигация — наверх через события add/open/go. */
 import { computed, ref } from "vue";
 import { MEDIA_TYPES } from "@/common/constants/media";
-import { daysAgo, fInt, shortDate } from "@/common/utilities/format";
+import { TRACKING_YEAR, daysAgo, fInt, shortDate } from "@/common/utilities/format";
 import {
   AddItemDialog,
   doingOf,
@@ -115,7 +115,9 @@ function ratioOf(i: MediaItem): number {
       <UiKpi label="В работе" :cap="`из ${fInt(stats.counts.all)} позиций на полке`" lead>
         {{ fInt(stats.doing) }}
       </UiKpi>
-      <UiKpi label="Завершено за год" cap="с 1 января 2026">{{ fInt(stats.doneYear) }}</UiKpi>
+      <UiKpi label="Завершено за год" :cap="`с 1 января ${TRACKING_YEAR}`">{{
+        fInt(stats.doneYear)
+      }}</UiKpi>
       <UiKpi label="Запланировано" cap="ждут очереди">{{ fInt(stats.todo) }}</UiKpi>
       <UiKpi label="Средняя оценка" cap="у завершённых из 5">{{
         formatAvg(stats.avgRating)

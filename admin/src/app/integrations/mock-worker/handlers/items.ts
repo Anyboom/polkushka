@@ -49,6 +49,11 @@ export const itemsHandlers = [
     const dto = result.data;
     const next: MediaItem = { ...current };
 
+    if (dto.type !== undefined) next.type = dto.type;
+    if (dto.title !== undefined) next.title = dto.title;
+    if (dto.creator !== undefined) next.creator = dto.creator;
+    if (dto.year !== undefined) next.year = dto.year;
+    if (dto.genre !== undefined) next.genre = dto.genre;
     if (dto.total !== undefined) next.total = dto.total;
     if (dto.progress !== undefined) next.progress = dto.progress;
     if (dto.rating !== undefined) next.rating = dto.rating;
