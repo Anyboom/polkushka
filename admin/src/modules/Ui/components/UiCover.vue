@@ -81,7 +81,7 @@ const sizeClass = computed(() => {
     :type="link ? 'button' : undefined"
     :class="
       link &&
-      'block rounded-cover text-left focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2'
+      'block rounded-cover text-left focus-visible:outline-2 focus-visible:outline-amber focus-visible:outline-offset-2'
     "
     :aria-label="link ? `Открыть: ${item.title}` : undefined"
     :aria-hidden="!link || undefined"

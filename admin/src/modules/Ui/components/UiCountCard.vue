@@ -14,7 +14,7 @@ defineEmits<{ (e: "select"): void }>();
   <button
     type="button"
     class="grid h-[61px] content-center gap-[3px] rounded-card border border-line bg-surface px-3.5 text-left transition-colors duration-150 hover:bg-raised max-phone:h-[52px] max-phone:min-w-[92px]"
-    :class="pressed ? 'border-[1.5px] border-accent bg-acc-bg' : ''"
+    :class="pressed ? 'border-[1.5px] border-amber bg-acc-bg' : ''"
     :aria-pressed="pressed"
     @click="$emit('select')"
   >

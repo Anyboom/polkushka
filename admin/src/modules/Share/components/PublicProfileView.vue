@@ -189,7 +189,7 @@ function pctOf(i: MediaItem): number | null {
                 <span
                   v-if="i.rating"
                   class="font-medium"
-                  :class="i.rating === 5 ? 'text-accent' : undefined"
+                  :class="i.rating === 5 ? 'text-amber' : undefined"
                 >
                   {{ i.rating }}<small class="font-normal text-faint"> / 5</small>
                 </span>

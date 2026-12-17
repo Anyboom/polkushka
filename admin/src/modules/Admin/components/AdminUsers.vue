@@ -126,7 +126,7 @@ function resetFilters(): void {
           v-for="r in rows"
           :key="r.u.id"
           tabindex="0"
-          class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent max-phone:grid max-phone:h-auto max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:[&:not(:first-child)]:border-t max-phone:[&:not(:first-child)]:border-rule"
+          class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-amber max-phone:grid max-phone:h-auto max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:[&:not(:first-child)]:border-t max-phone:[&:not(:first-child)]:border-rule"
           @click="openDrawer(r.u.id)"
           @keydown.enter.prevent="openDrawer(r.u.id)"
           @keydown.space.prevent="openDrawer(r.u.id)"

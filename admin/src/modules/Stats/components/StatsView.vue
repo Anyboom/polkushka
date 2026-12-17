@@ -160,7 +160,7 @@ async function onReset() {
         <div
           v-for="i in best"
           :key="i.id"
-          class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg py-2.5 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
+          class="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg py-2.5 focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-amber"
           role="link"
           tabindex="0"
           @click="openItem(i.id)"
@@ -175,7 +175,7 @@ async function onReset() {
               {{ i.finished ? shortDate(i.finished) : "" }}
             </span>
           </span>
-          <span class="num ml-auto text-sm font-semibold text-accent">5 / 5</span>
+          <span class="num ml-auto text-sm font-semibold text-amber">5 / 5</span>
         </div>
       </UiRows>
       <UiEmpty v-else>Пока никто не получил пятёрку — поставьте её на странице позиции.</UiEmpty>

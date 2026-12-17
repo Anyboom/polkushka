@@ -75,7 +75,7 @@ function toggle(s: ShareLink): void {
             v-for="s in shares"
             :key="s.code"
             tabindex="0"
-            class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
+            class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-amber"
             @click="openShare(s.code)"
             @keydown.enter.prevent="openShare(s.code)"
             @keydown.space.prevent="openShare(s.code)"

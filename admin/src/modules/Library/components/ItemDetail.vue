@@ -288,8 +288,8 @@ onUnmounted(() => {
             v-for="n in 5"
             :key="n"
             type="button"
-            class="p-0.5 text-faint transition-transform hover:text-accent hover:scale-[1.08]"
-            :class="n <= item.rating ? 'text-accent' : undefined"
+            class="p-0.5 text-faint transition-transform hover:text-amber hover:scale-[1.08]"
+            :class="n <= item.rating ? 'text-amber' : undefined"
             :aria-label="`${n} из 5`"
             @click="setRating(n)"
           >

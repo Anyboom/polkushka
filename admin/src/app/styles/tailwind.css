@@ -134,7 +134,7 @@
   --color-faint: var(--faint);
 
   /* действие и данные */
-  --color-accent: var(--accent);
+  --color-amber: var(--accent);
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
   --color-positive: var(--positive);
@@ -218,6 +218,7 @@
   --color-muted-foreground: var(--muted);
   --color-accent: var(--acc-bg);
   --color-accent-foreground: var(--acc-ink);
+  --color-primary-foreground: var(--primary-ink);
   --color-destructive: var(--negative);
   --color-destructive-foreground: #ffffff;
   --color-border: var(--control);

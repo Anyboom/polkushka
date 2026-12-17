@@ -107,7 +107,7 @@ function fracOf(i: MediaItem): number {
         v-for="i in items"
         :key="i.id"
         tabindex="0"
-        class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent max-phone:grid max-phone:h-auto max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:border-t max-phone:border-rule max-phone:first:border-t-0"
+        class="cursor-pointer rounded-lg transition-colors hover:bg-raised focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-amber max-phone:grid max-phone:h-auto max-phone:grid-cols-[48px_minmax(0,1fr)_auto_auto] max-phone:grid-rows-[auto_auto] max-phone:gap-x-2.5 max-phone:gap-y-1 max-phone:px-1 max-phone:py-2.5 max-phone:border-t max-phone:border-rule max-phone:first:border-t-0"
         @click="emit('open', i.id)"
         @keydown.enter.prevent="emit('open', i.id)"
         @keydown.space.prevent="emit('open', i.id)"
@@ -145,7 +145,7 @@ function fracOf(i: MediaItem): number {
           <span
             v-if="i.rating"
             class="font-medium"
-            :class="i.rating === 5 ? 'text-accent' : undefined"
+            :class="i.rating === 5 ? 'text-amber' : undefined"
           >
             {{ i.rating }}<small class="font-normal text-faint"> / 5</small>
           </span>
