@@ -243,7 +243,6 @@
   html {
     color-scheme: light;
     /* скроллбар всегда резервирует место — страница не прыгает */
-    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
