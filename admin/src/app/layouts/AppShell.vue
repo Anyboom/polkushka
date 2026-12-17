@@ -5,7 +5,19 @@ import { useRoute, useRouter } from "vue-router";
 import { useTheme } from "@/modules/Theme";
 import { useSession, useLogout } from "@/modules/Session";
 import { useFriendRequestsCount } from "@/modules/Friends";
-import { UiAvatar, UiIcon, UiIconBtn, UiLogo, type UiIconName } from "@/modules/Ui";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  UiAvatar,
+  UiIcon,
+  UiIconBtn,
+  UiLogo,
+  type UiIconName,
+} from "@/modules/Ui";
 import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
 import type { RouteName } from "@/common/types/routes";
@@ -71,10 +83,29 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
       </nav>
       <div class="mt-auto">
         <div class="mx-2 flex items-center gap-2.5 pt-3 text-sm text-soft">
-          <UiAvatar :name="user?.name ?? ''" class="h-[26px] w-[26px] text-[11px]" />
-          <span class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{{
-            user?.name
-          }}</span>
+          <!-- Пользователь: клик открывает popover с выходом -->
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <button
+                type="button"
+                aria-label="Меню пользователя"
+                class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left text-sm text-soft transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-amber focus-visible:outline-offset-2"
+              >
+                <UiAvatar :name="user?.name ?? ''" class="h-[26px] w-[26px] text-[11px]" />
+                <span class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{{
+                  user?.name
+                }}</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start" class="w-56">
+              <DropdownMenuLabel class="grid gap-0.5">
+                <span class="font-medium">{{ user?.name }}</span>
+                <span class="text-xs font-normal text-faint">@{{ user?.username }}</span>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" @click="onLogout">Выйти</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <UiIconBtn
             class="ml-auto h-[30px] w-[30px] border-0 p-0"
             aria-label="Сменить тему"
@@ -84,13 +115,6 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
             <UiIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
           </UiIconBtn>
         </div>
-        <button
-          type="button"
-          class="mx-2 mt-1 cursor-pointer border-0 bg-transparent p-0 text-left text-sm text-faint transition-colors duration-150 hover:text-negative"
-          @click="onLogout"
-        >
-          Выйти
-        </button>
       </div>
     </aside>
 
