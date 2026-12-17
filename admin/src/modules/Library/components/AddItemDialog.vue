@@ -96,7 +96,7 @@ async function submit(output: AddItemOutput): Promise<void> {
               :model-value="field.input"
               @update:model-value="(val: unknown) => (field.input = val as MediaType)"
             >
-              <SelectTrigger id="f-type">
+              <SelectTrigger id="f-type" class="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -210,7 +210,7 @@ async function submit(output: AddItemOutput): Promise<void> {
               :model-value="field.input"
               @update:model-value="(val: unknown) => (field.input = val as ItemStatus)"
             >
-              <SelectTrigger id="f-status">
+              <SelectTrigger id="f-status" class="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

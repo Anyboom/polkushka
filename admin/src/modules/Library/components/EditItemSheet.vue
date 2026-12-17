@@ -96,7 +96,7 @@ async function submit(output: EditOutput): Promise<void> {
               :model-value="field.input"
               @update:model-value="(val: unknown) => (field.input = val as MediaType)"
             >
-              <SelectTrigger id="e-type">
+              <SelectTrigger id="e-type" class="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
