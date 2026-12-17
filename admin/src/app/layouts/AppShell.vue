@@ -47,20 +47,20 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
           : 'max-phone:-translate-x-full max-phone:invisible'
       "
     >
-      <div class="mb-[18px] flex items-center gap-2.5 px-2 pt-1">
-        <UiLogo class="text-2xl text-ink" />
+      <div class="mb-[18px] flex items-center gap-2.5 px-2 pt-1 pb-0.5">
+        <UiLogo class="text-[24px] text-ink" />
         <b class="text-section font-semibold tracking-[-0.01em]">Полкушка</b>
       </div>
       <nav aria-label="Разделы" class="flex flex-col gap-0.5">
         <RouterLink
           v-for="item in NAV"
           :key="item.name"
-          class="flex h-[34px] items-center gap-2.5 rounded-lg px-2 text-soft transition-colors duration-150 hover:bg-raised hover:text-ink aria-[current=page]:bg-none aria-[current=page]:text-ink"
+          class="flex h-[34px] items-center gap-2.5 rounded-[8px] px-2 text-soft transition-colors duration-150 hover:bg-raised hover:text-ink aria-[current=page]:bg-none aria-[current=page]:text-ink [&_svg]:text-[16px] [&_svg]:stroke-[1.5]"
           :to="item.to"
           :aria-current="route.name === item.name ? 'page' : undefined"
           @click="menuOpen = false"
         >
-          <UiIcon :name="item.icon" class="text-base" />
+          <UiIcon :name="item.icon" class="text-[16px]" />
           <span>{{ item.label }}</span>
           <span
             v-if="item.name === ROUTES.FRIENDS && (requestsCount ?? 0) > 0"
