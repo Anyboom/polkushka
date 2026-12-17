@@ -20,6 +20,8 @@ export interface UserRow {
   name: string;
   username: string;
   email: string;
+  /** мок: пароль в открытом виде, у сеемых пользователей отсутствует (любой) */
+  password?: string;
   role: Role;
   banned: boolean;
   bannedReason: string;
@@ -61,4 +63,6 @@ export interface MockState {
   users: UserRow[];
   shares: ShareRow[];
   audits: AuditRow[];
+  /** id текущего пользователя сессии; null — не авторизован */
+  session: string | null;
 }

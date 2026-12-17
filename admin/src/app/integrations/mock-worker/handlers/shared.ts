@@ -9,6 +9,8 @@ export const ok = (data: unknown, status = 200): Response =>
   HttpResponse.json(data as JsonBodyType, { status });
 export const notFound = (error: string): Response => ok({ error }, 404);
 export const badRequest = (error: string): Response => ok({ error }, 400);
+export const unauthorized = (error: string): Response => ok({ error }, 401);
+export const forbidden = (error: string): Response => ok({ error }, 403);
 export const noContent = (): Response => new HttpResponse(null, { status: 204 });
 
 /** Читаемое сообщение о нарушении схемы: «поле: текст» через «; » */

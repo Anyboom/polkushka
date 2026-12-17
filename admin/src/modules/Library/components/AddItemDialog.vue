@@ -1,8 +1,12 @@
 <script setup lang="ts">
-/** Диалог «Добавить на полку» — порт addDialog из демо.
- *  Label автора и единица объёма подстраиваются под выбранный тип. */
-import { computed, reactive, ref, watch } from "vue";
+/** Диалог «Добавить на полку» — порт addDialog из демо. Форма на Formisch
+ *  (valibot-схема AddItemSchema): валидация, типизированный submit, сброс при
+ *  открытии. Label автора и единица объёма подстраиваются под тип. */
+import { Field, Form, getInput, reset, useForm } from "@formisch/vue";
+import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
+import * as v from "valibot";
+
 import {
   ITEM_STATUS,
   ITEM_STATUS_KEYS,
@@ -34,159 +38,195 @@ const open = defineModel<boolean>("open", { default: false });
 const router = useRouter();
 const createItem = useCreateItem();
 
-const form = reactive({
-  type: "book" as MediaType,
-  title: "",
-  creator: "",
-  year: "",
-  genre: "",
-  total: "",
-  status: "todo" as ItemStatus,
+/** Схема формы: строки-черновики полей year/total, разбор в submit.
+ *  Порядок полей = порядок фокуса при ошибках отправки. */
+const AddItemSchema = v.object({
+  type: v.picklist(MEDIA_TYPE_KEYS as unknown as ["book", "series", "film", "game"]),
+  title: v.pipe(v.string(), v.trim(), v.nonEmpty("Введите название")),
+  creator: v.pipe(v.string(), v.trim(), v.maxLength(120, "Слишком длинно")),
+  year: v.pipe(v.string(), v.regex(/^\d{0,4}$/, "Год — только цифры")),
+  genre: v.pipe(v.string(), v.trim(), v.maxLength(60, "Слишком длинно")),
+  total: v.pipe(v.string(), v.regex(/^\d{0,7}$/, "Объём — только цифры")),
+  status: v.picklist(ITEM_STATUS_KEYS as unknown as ["todo", "doing", "paused", "done", "dropped"]),
 });
 
-const submitting = ref(false);
+type AddItemOutput = v.InferOutput<typeof AddItemSchema>;
 
-const creatorLabel = computed(() => MEDIA_TYPES[form.type].creator);
-const totalUnit = computed(() => MEDIA_TYPES[form.type].unit);
+const form = useForm({ schema: AddItemSchema });
 
-/** При открытии форма сбрасывается */
+/** Выбранный тип — реактивное чтение значения поля из хранилища формы. */
+const type = computed<MediaType>(() => getInput(form, { path: ["type"] }) ?? "book");
+
+const creatorLabel = computed(() => MEDIA_TYPES[type.value].creator);
+const totalUnit = computed(() => MEDIA_TYPES[type.value].unit);
+
+const typeLabel = (t: MediaType): string => MEDIA_TYPES[t].one;
+
+/** При открытии форма сбрасывается к пустому черновику */
 watch(open, (isOpen) => {
-  if (!isOpen) return;
-  Object.assign(form, {
-    type: "book",
-    title: "",
-    creator: "",
-    year: "",
-    genre: "",
-    total: "",
-    status: "todo",
-  });
+  if (isOpen) reset(form);
 });
 
-async function submit() {
-  if (!form.title.trim() || submitting.value) return;
-  submitting.value = true;
-  try {
-    await createItem.mutateAsync({
-      type: form.type,
-      title: form.title.trim(),
-      creator: form.creator.trim(),
-      year: Number.parseInt(form.year, 10) || null,
-      genre: form.genre.trim(),
-      total: Number.parseInt(form.total, 10) || 0,
-      status: form.status,
-    });
-    open.value = false;
-    await router.push({ name: ROUTES.LIBRARY });
-  } finally {
-    submitting.value = false;
-  }
+async function submit(output: AddItemOutput): Promise<void> {
+  await createItem.mutateAsync({
+    type: output.type,
+    title: output.title,
+    creator: output.creator,
+    year: output.year ? Number.parseInt(output.year, 10) : null,
+    genre: output.genre,
+    total: output.total ? Number.parseInt(output.total, 10) : 0,
+    status: output.status as ItemStatus,
+  });
+  open.value = false;
+  await router.push({ name: ROUTES.LIBRARY });
 }
 </script>
 
 <template>
   <Dialog v-model:open="open">
     <DialogContent class="p-0 sm:max-w-md">
-      <form class="grid gap-3.5 p-6" @submit.prevent="submit">
+      <Form :of="form" class="grid gap-3.5 p-6" @submit="submit">
         <DialogTitle>Добавить на полку</DialogTitle>
         <DialogDescription class="sr-only">Новая позиция библиотеки</DialogDescription>
 
         <div class="grid gap-2">
           <label for="f-type" class="font-medium text-sm">Тип</label>
-          <Select
-            :model-value="form.type"
-            @update:model-value="(v: unknown) => (form.type = v as MediaType)"
-          >
-            <SelectTrigger id="f-type">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="t in MEDIA_TYPE_KEYS" :key="t" :value="t">
-                {{ MEDIA_TYPES[t].one }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="grid gap-2">
-          <label for="f-title" class="font-medium text-sm">Название</label>
-          <Input
-            id="f-title"
-            :model-value="form.title"
-            required
-            placeholder="Например: Гравити Фолз"
-            @update:model-value="(v: unknown) => (form.title = String(v))"
-          />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div class="grid gap-2">
-            <label for="f-creator" class="font-medium text-sm">{{ creatorLabel }}</label>
-            <Input
-              id="f-creator"
-              :model-value="form.creator"
-              placeholder="—"
-              @update:model-value="(v: unknown) => (form.creator = String(v))"
-            />
-          </div>
-          <div class="grid gap-2">
-            <label for="f-year" class="font-medium text-sm">Год</label>
-            <Input
-              id="f-year"
-              :model-value="form.year"
-              inputmode="numeric"
-              placeholder="2026"
-              @update:model-value="(v: unknown) => (form.year = String(v))"
-            />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div class="grid gap-2">
-            <label for="f-genre" class="font-medium text-sm">Жанр</label>
-            <Input
-              id="f-genre"
-              :model-value="form.genre"
-              placeholder="фантастика"
-              @update:model-value="(v: unknown) => (form.genre = String(v))"
-            />
-          </div>
-          <div class="grid gap-2">
-            <label for="f-total" class="font-medium text-sm"
-              >Всего <small class="font-normal text-faint">{{ totalUnit }}</small></label
+          <Field :of="form" :path="['type']" v-slot="field">
+            <Select
+              :model-value="field.input"
+              @update:model-value="(val: unknown) => (field.input = val as MediaType)"
             >
+              <SelectTrigger id="f-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="t in MEDIA_TYPE_KEYS" :key="t" :value="t">
+                  {{ typeLabel(t) }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+
+        <Field :of="form" :path="['title']" v-slot="field">
+          <div class="grid gap-2">
+            <label :for="field.props.name" class="font-medium text-sm">Название</label>
             <Input
-              id="f-total"
-              :model-value="form.total"
-              inputmode="numeric"
-              placeholder="не знаю"
-              @update:model-value="(v: unknown) => (form.total = String(v))"
+              v-model="field.input"
+              :name="field.props.name"
+              :autofocus="field.props.autofocus"
+              placeholder="Например: Гравити Фолз"
+              @focus="field.props.onFocus"
+              @blur="field.props.onBlur"
             />
+            <p
+              v-if="(field.isEdited || form.isSubmitted) && field.errors"
+              class="text-xs text-negative"
+              role="alert"
+            >
+              {{ field.errors[0] }}
+            </p>
           </div>
+        </Field>
+
+        <div class="grid grid-cols-2 gap-3">
+          <Field :of="form" :path="['creator']" v-slot="field">
+            <div class="grid gap-2">
+              <label :for="field.props.name" class="font-medium text-sm">{{ creatorLabel }}</label>
+              <Input
+                v-model="field.input"
+                :name="field.props.name"
+                placeholder="—"
+                @focus="field.props.onFocus"
+                @blur="field.props.onBlur"
+              />
+            </div>
+          </Field>
+
+          <Field :of="form" :path="['year']" v-slot="field">
+            <div class="grid gap-2">
+              <label :for="field.props.name" class="font-medium text-sm">Год</label>
+              <Input
+                v-model="field.input"
+                :name="field.props.name"
+                inputmode="numeric"
+                placeholder="2026"
+                @focus="field.props.onFocus"
+                @blur="field.props.onBlur"
+              />
+              <p
+                v-if="(field.isEdited || form.isSubmitted) && field.errors"
+                class="text-xs text-negative"
+                role="alert"
+              >
+                {{ field.errors[0] }}
+              </p>
+            </div>
+          </Field>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <Field :of="form" :path="['genre']" v-slot="field">
+            <div class="grid gap-2">
+              <label :for="field.props.name" class="font-medium text-sm">Жанр</label>
+              <Input
+                v-model="field.input"
+                :name="field.props.name"
+                placeholder="фантастика"
+                @focus="field.props.onFocus"
+                @blur="field.props.onBlur"
+              />
+            </div>
+          </Field>
+
+          <Field :of="form" :path="['total']" v-slot="field">
+            <div class="grid gap-2">
+              <label for="f-total" class="font-medium text-sm"
+                >Всего <small class="font-normal text-faint">{{ totalUnit }}</small></label
+              >
+              <Input
+                v-model="field.input"
+                :name="field.props.name"
+                inputmode="numeric"
+                placeholder="не знаю"
+                @focus="field.props.onFocus"
+                @blur="field.props.onBlur"
+              />
+              <p
+                v-if="(field.isEdited || form.isSubmitted) && field.errors"
+                class="text-xs text-negative"
+                role="alert"
+              >
+                {{ field.errors[0] }}
+              </p>
+            </div>
+          </Field>
         </div>
 
         <div class="grid gap-2">
           <label for="f-status" class="font-medium text-sm">Статус</label>
-          <Select
-            :model-value="form.status"
-            @update:model-value="(v: unknown) => (form.status = v as ItemStatus)"
-          >
-            <SelectTrigger id="f-status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="s in ITEM_STATUS_KEYS" :key="s" :value="s">
-                {{ ITEM_STATUS[s].label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <Field :of="form" :path="['status']" v-slot="field">
+            <Select
+              :model-value="field.input"
+              @update:model-value="(val: unknown) => (field.input = val as ItemStatus)"
+            >
+              <SelectTrigger id="f-status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="s in ITEM_STATUS_KEYS" :key="s" :value="s">
+                  {{ ITEM_STATUS[s].label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
         </div>
 
         <DialogFooter class="mt-1">
           <Button type="button" variant="ghost" @click="open = false">Отмена</Button>
-          <Button type="submit" :disabled="submitting">Добавить</Button>
+          <Button type="submit" :disabled="form.isSubmitting">Добавить</Button>
         </DialogFooter>
-      </form>
+      </Form>
     </DialogContent>
   </Dialog>
 </template>

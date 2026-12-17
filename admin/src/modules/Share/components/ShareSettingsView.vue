@@ -4,6 +4,7 @@
  *  сервера; URL = origin + /p/<code>. */
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
+import * as v from "valibot";
 
 import { fInt } from "@/common/utilities/format";
 import { Button, Input, Switch, UiEmpty, UiIcon, UiPanel } from "@/modules/Ui";
@@ -27,8 +28,10 @@ const todoCount = computed(() => todoOf(items.value).length);
 const previewReady = computed(() => itemsQuery.isSuccess.value);
 
 /* Поле имени: черновик держим локально, PATCH отправляем по change (как в демо —
- * после ввода), пустое значение подменяем дефолтом «Саша». */
+ * после ввода), пустое значение подменяем дефолтом «Саша». Валидация — valibot. */
 const FALLBACK_NAME = "Саша";
+const NameSchema = v.pipe(v.string(), v.trim(), v.maxLength(40, "Имя — до 40 символов"));
+const nameError = ref("");
 const nameDraft = ref("");
 watch(
   () => prefs.value?.name,
@@ -39,7 +42,13 @@ watch(
 );
 
 function commitName() {
-  const name = nameDraft.value.trim() || FALLBACK_NAME;
+  const result = v.safeParse(NameSchema, nameDraft.value);
+  if (!result.success) {
+    nameError.value = result.issues[0]?.message ?? "Некорректное имя";
+    return;
+  }
+  nameError.value = "";
+  const name = result.output || FALLBACK_NAME;
   nameDraft.value = name;
   if (name !== prefs.value?.name) void savePrefs({ name });
 }
@@ -105,6 +114,7 @@ async function openGuest() {
       <div class="grid gap-2">
         <label for="shareName" class="font-medium">Как вас представить</label>
         <Input id="shareName" v-model="nameDraft" maxlength="40" @change="commitName" />
+        <p v-if="nameError" class="text-xs text-negative" role="alert">{{ nameError }}</p>
       </div>
       <div class="mt-4 grid max-w-[440px] gap-3.5">
         <label class="flex cursor-pointer items-center justify-between gap-3 py-1">

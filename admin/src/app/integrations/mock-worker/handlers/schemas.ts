@@ -42,6 +42,24 @@ export const RenameMeSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, "name не может быть пустым")),
 });
 
+/** POST /login */
+export const LoginSchema = v.object({
+  login: v.pipe(v.string(), v.minLength(3, "login — минимум 3 символа")),
+  password: v.pipe(v.string(), v.minLength(8, "Пароль — минимум 8 символов")),
+});
+
+/** POST /register */
+export const RegisterSchema = v.object({
+  name: v.pipe(v.string(), v.trim(), v.minLength(1, "name не может быть пустым")),
+  username: v.pipe(
+    v.string(),
+    v.trim(),
+    v.regex(/^[a-z0-9_]{3,20}$/, "username — латиница, цифры и _, 3–20 символов"),
+  ),
+  email: v.pipe(v.string(), v.email("Некорректный email")),
+  password: v.pipe(v.string(), v.minLength(8, "Пароль — минимум 8 символов")),
+});
+
 /** PATCH /share/me */
 export const SharePrefsSchema = v.object({
   name: v.optional(v.pipe(v.string(), v.minLength(1, "name не может быть пустым"))),

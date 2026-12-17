@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { useTheme } from "@/modules/Theme";
-import { useSession } from "@/modules/Session";
+import { useSession, useLogout } from "@/modules/Session";
 import { useFriendRequestsCount } from "@/modules/Friends";
 import { UiAvatar, UiIcon, UiIconBtn } from "@/modules/Ui";
 import { ROUTES } from "@/common/constants/routes";
@@ -11,9 +11,17 @@ import { fInt } from "@/common/utilities/format";
 import type { RouteName } from "@/common/types/routes";
 
 const route = useRoute();
+const router = useRouter();
 const { theme, toggle } = useTheme();
 const { user } = useSession();
 const { data: requestsCount } = useFriendRequestsCount();
+const logout = useLogout();
+
+/** Выход: чистим кэш и уводим на страницу входа (гард подхватит 401) */
+async function onLogout(): Promise<void> {
+  await logout.mutateAsync();
+  await router.push({ name: ROUTES.AUTH_LOGIN });
+}
 
 const menuOpen = ref(false);
 
@@ -76,6 +84,13 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: string }> =
             <UiIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
           </UiIconBtn>
         </div>
+        <button
+          type="button"
+          class="mx-2 mt-1 cursor-pointer border-0 bg-transparent p-0 text-left text-sm text-faint transition-colors duration-150 hover:text-negative"
+          @click="onLogout"
+        >
+          Выйти
+        </button>
       </div>
     </aside>
 

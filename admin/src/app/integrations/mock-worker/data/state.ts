@@ -30,7 +30,13 @@ export function db(): MockState {
     sharePrefs: { ...DEFAULT_PREFS },
     friendLinks: { friends: ["u5", "u9"], incoming: ["u12"], outgoing: [] },
   };
-  state = { users: [me, ...generated.users], shares: generated.shares, audits: [] };
+  state = {
+    users: [me, ...generated.users],
+    shares: generated.shares,
+    audits: [],
+    // dev-удобство: мок сеет уже авторизованную сессию — login видно после «Выйти»
+    session: me.id,
+  };
   return state;
 }
 
@@ -46,6 +52,13 @@ export function me(): UserRow {
   const row = db().users[0];
   if (!row) throw new Error("mock-worker: пользователь u0 не засеян");
   return row;
+}
+
+/** Пользователь активной сессии; null — не авторизован */
+export function sessionUser(): UserRow | null {
+  const state = db();
+  if (!state.session) return null;
+  return state.users.find((row) => row.id === state.session) ?? state.users[0] ?? null;
 }
 
 export function findUser(id: string): UserRow | undefined {

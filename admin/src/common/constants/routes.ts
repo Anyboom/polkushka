@@ -8,5 +8,7 @@ export const ROUTES = {
   SHARE: "share",
   PUBLIC: "public",
   ADMIN: "admin",
+  AUTH_LOGIN: "login",
+  AUTH_REGISTER: "register",
   NOT_FOUND: "not-found",
 } as const;
