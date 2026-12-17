@@ -12,6 +12,6 @@ defineEmits<{ (e: "click"): void }>();
     :class="active && 'border-transparent bg-acc-bg text-amber'"
     @click="$emit('click')"
   >
-    <span class="[&>svg]:h-4 [&>svg]:w-4"><slot /></span>
+    <span class="[&_svg]:h-4 [&_svg]:w-4"><slot /></span>
   </button>
 </template>

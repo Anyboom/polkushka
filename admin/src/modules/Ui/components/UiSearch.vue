@@ -12,7 +12,7 @@ defineProps<{
 
 <template>
   <label
-    class="flex h-9 items-center gap-2 rounded-control border border-control bg-transparent px-3.5 text-faint focus-within:border-amber [&>svg]:h-[15px] [&>svg]:w-[15px] [&>svg]:flex-none"
+    class="flex h-9 items-center gap-2 rounded-control border border-control bg-transparent px-3.5 text-faint focus-within:border-amber [&_svg]:h-[15px] [&_svg]:w-[15px] [&_svg]:flex-none"
   >
     <UiIcon name="search" class="text-faint" />
     <input

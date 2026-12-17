@@ -6,7 +6,7 @@ import { useRoute } from "vue-router";
 
 import { fInt, shortDate } from "@/common/utilities/format";
 import { statsAll } from "@/modules/Library";
-import { UiEmpty, UiIcon, UiPanel } from "@/modules/Ui";
+import { UiEmpty, UiLogo, UiPanel } from "@/modules/Ui";
 
 import PublicProfileView from "../components/PublicProfileView.vue";
 import { useShareSnapshot } from "../composables/useShare";
@@ -28,7 +28,7 @@ watchEffect(() => {
   <template v-if="data">
     <header class="mb-5">
       <div class="mb-[26px] flex items-center gap-2.5">
-        <UiIcon name="brand" class="text-[22px]" />
+        <UiLogo class="text-[22px]" />
         <b class="text-sm font-semibold text-soft">Полкушка</b>
       </div>
       <h1 class="text-display font-semibold tracking-[-0.01em] max-narrow:text-2xl">

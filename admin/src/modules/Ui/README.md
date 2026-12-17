@@ -12,10 +12,13 @@ UI-кит приложения: shadcn-vue (Reka UI), адаптированны
   tooltip). Логика Reka UI не менялась — адаптированы только классы:
   контролы — пилюли (`--radius-control`), высота 36px (`--control-height`),
   поверхности/границы/цвета — через токены.
-- `components/icons/UiIcon.vue` — единая иконка `<UiIcon name="..."/>`;
-  инлайновые SVG из демо (полный словарь `ICONS` + `BRAND`), рисуются
-  `currentColor`, размер 1em. Имена: `brand, menu, search, shield, friends, x,
-  plus, star, starFill, back, share, sun, moon, trash, grid, stack, chart`.
+- `components/icons/UiIcon.vue` — единая иконка `<UiIcon name="..."/>` — обёртка
+  над **Lucide** (`@lucide/vue`). Имена (и соответствия): `menu, search,
+  shield→ShieldCheck, friends→Users, x, plus, star/starFill, back→ArrowLeft,
+  share→Share2, sun, moon, trash→Trash2, grid→LayoutGrid, stack→Layers,
+  chart→ChartColumn`. Рисуются `currentColor`, размер — 1em (классы `text-*`).
+- `components/UiLogo.vue` — фирменный знак «Полкушки» (полка с янтарным
+  корешком); размер — 1em, задаётся классом (`class="text-2xl"`).
 - `components/UiCover.vue` — обложка-«корешок» (классы `.cover`/`.coverlink`
   из прежней системы). Цвет `--cover-N` по хэшу `title+creator` (хэш из демо);
   `size="s|m"` — монограмма из двух первых слов, `size="l|xl|''"` —

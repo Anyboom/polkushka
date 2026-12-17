@@ -5,7 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useTheme } from "@/modules/Theme";
 import { useSession, useLogout } from "@/modules/Session";
 import { useFriendRequestsCount } from "@/modules/Friends";
-import { UiAvatar, UiIcon, UiIconBtn } from "@/modules/Ui";
+import { UiAvatar, UiIcon, UiIconBtn, UiLogo, type UiIconName } from "@/modules/Ui";
 import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
 import type { RouteName } from "@/common/types/routes";
@@ -25,7 +25,7 @@ async function onLogout(): Promise<void> {
 
 const menuOpen = ref(false);
 
-const NAV: Array<{ to: string; name: RouteName; label: string; icon: string }> = [
+const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName }> = [
   { to: "/", name: ROUTES.DASHBOARD, label: "Обзор", icon: "grid" },
   { to: "/library", name: ROUTES.LIBRARY, label: "Библиотека", icon: "stack" },
   { to: "/stats", name: ROUTES.STATS, label: "Статистика", icon: "chart" },
@@ -48,7 +48,7 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: string }> =
       "
     >
       <div class="mb-[18px] flex items-center gap-2.5 px-2 pt-1">
-        <UiIcon name="brand" class="text-2xl text-ink" />
+        <UiLogo class="text-2xl text-ink" />
         <b class="text-section font-semibold tracking-[-0.01em]">Полкушка</b>
       </div>
       <nav aria-label="Разделы" class="flex flex-col gap-0.5">

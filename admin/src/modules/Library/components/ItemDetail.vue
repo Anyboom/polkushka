@@ -297,7 +297,7 @@ onUnmounted(() => {
             :aria-label="`${n} из 5`"
             @click="setRating(n)"
           >
-            <UiIcon :name="n <= item.rating ? 'starFill' : 'star'" class="h-[26px] w-[26px]" />
+            <UiIcon :name="n <= item.rating ? 'starFill' : 'star'" class="text-[26px]" />
           </button>
         </div>
         <p class="mt-3 max-w-[30ch] text-sm text-soft">

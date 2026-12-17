@@ -5,7 +5,7 @@ import { Field, Form, setErrors, useForm } from "@formisch/vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { ROUTES } from "@/common/constants/routes";
-import { Button, Input, UiIcon, UiPanel } from "@/modules/Ui";
+import { Button, Input, UiLogo, UiPanel } from "@/modules/Ui";
 import { useLogin } from "@/modules/Session";
 
 import { serverError } from "@/modules/Auth";
@@ -32,7 +32,7 @@ async function onSubmit(output: LoginOutput): Promise<void> {
 <template>
   <main class="mx-auto grid w-full max-w-sm gap-7 pt-[10vh]">
     <div class="flex items-center justify-center gap-2.5">
-      <UiIcon name="brand" class="text-3xl text-ink" />
+      <UiLogo class="text-3xl text-ink" />
       <b class="text-title font-semibold tracking-[-0.01em]">Полкушка</b>
     </div>
 

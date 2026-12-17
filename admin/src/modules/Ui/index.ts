@@ -86,6 +86,8 @@ export { Skeleton } from "./components/ui/skeleton";
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./components/ui/tooltip";
 
 export { default as UiIcon } from "./components/icons/UiIcon.vue";
+export type { UiIconName } from "./components/icons/UiIcon.vue";
+export { default as UiLogo } from "./components/UiLogo.vue";
 export { default as UiCover } from "./components/UiCover.vue";
 
 export { default as UiPanel } from "./components/UiPanel.vue";
