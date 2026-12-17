@@ -15,7 +15,7 @@
     "commit": "bunx git-cz"
   },
   "dependencies": {
-    "@lucide/vue": "^1.93.0",
+    "@lucide/vue": "^1.94.0",
     "@tanstack/vue-query": "^5.108.7",
     "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",

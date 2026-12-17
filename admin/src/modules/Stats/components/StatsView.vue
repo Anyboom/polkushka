@@ -1,21 +1,14 @@
 <script setup lang="ts">
-/** Экран «Статистика» — порт viewStats + бинда drawCharts демо (app.js:355–410,
- *  1020–1038). Все агрегаты — чистые функции/композаблы Library; графики — Charts;
- *  серверные данные — только кэш TanStack Query (useItems), считаем на клиенте. */
+/** Экран «Статистика» — порт viewStats демо (app.js:355–410, 1020–1038) в
+ *  числовом виде: цели — прогресс-полоски, доля полки — KPI, месяцы и списки —
+ *  сетки значений (UiBins/UiRows). Все агрегаты — чистые функции/композаблы
+ *  Library; серверные данные — только кэш TanStack Query (useItems). */
 import { computed, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 
 import { MEDIA_TYPES, MEDIA_TYPE_KEYS } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
 import { TRACKING_YEAR, fDec, fInt, shortDate } from "@/common/utilities/format";
-import {
-  ChartBarList,
-  ChartLine,
-  ChartPlan,
-  ChartRing,
-  type BarRow,
-  type PlanRow,
-} from "@/modules/Charts";
 import {
   avgRatingOf,
   byType,
@@ -25,7 +18,16 @@ import {
   useItems,
   useMediaStats,
 } from "@/modules/Library";
-import { Button, UiCover, UiEmpty, UiPanel, UiRows, buttonVariants } from "@/modules/Ui";
+import {
+  Button,
+  UiBins,
+  UiCover,
+  UiEmpty,
+  UiPanel,
+  UiProgress,
+  UiRows,
+  buttonVariants,
+} from "@/modules/Ui";
 
 const router = useRouter();
 
@@ -34,11 +36,18 @@ const items = computed(() => itemsQuery.data.value ?? []);
 
 const { stats, months, genres, goals, doneYear } = useMediaStats(items);
 
-const monthSeries = computed(() => [{ name: "Завершено", values: months.value.values }]);
+/** Акцентная ячейка месяцев: максимум, если он есть. */
+const monthHighlight = computed(() => {
+  const values = months.value.values;
+  const max = Math.max(0, ...values);
+  return max > 0 ? values.indexOf(max) : null;
+});
 
-// Пометка справа — как в демо: «цель взята» / «N осталось».
-const goalNote = (r: PlanRow): string =>
-  r.spent >= r.planned ? "цель взята" : `${fInt(r.planned - r.spent)} осталось`;
+const maxGenre = computed(() => Math.max(0, ...genres.value.map((g) => g.value)));
+
+/** Пометка целей — как в демо: «цель взята» / «N осталось». */
+const goalNote = (planned: number, spent: number): string =>
+  spent >= planned ? "цель взята" : `${fInt(planned - spent)} осталось`;
 
 const shareRing = computed(() => {
   const all = stats.value.counts.all;
@@ -53,7 +62,7 @@ function openItem(id: string) {
 }
 
 // Средняя оценка по типам — только типы с оценками.
-const avgRows = computed<BarRow[]>(() =>
+const avgRows = computed(() =>
   MEDIA_TYPE_KEYS.flatMap((type) => {
     const avg = avgRatingOf(byType(type, items.value));
     return avg == null ? [] : [{ label: MEDIA_TYPES[type].many, value: avg }];
@@ -130,9 +139,21 @@ async function onReset() {
       meta="сколько закрыто к цели"
       class="col-span-8 max-phone:col-span-12"
     >
-      <div class="relative min-w-0">
-        <ChartPlan :rows="goals" :format="fInt" :note="goalNote" />
-      </div>
+      <UiRows>
+        <div v-for="g in goals" :key="g.label" class="grid gap-2 py-2.5">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="min-w-0 truncate text-sm font-medium">{{ g.label }}</span>
+            <span class="num whitespace-nowrap text-sm text-faint">
+              <b class="font-medium text-ink">{{ fInt(g.spent) }}</b>
+              / {{ fInt(g.planned) }} ·
+              <span :class="g.spent >= g.planned ? 'text-amber' : ''">{{
+                goalNote(g.planned, g.spent)
+              }}</span>
+            </span>
+          </div>
+          <UiProgress :value="g.planned ? g.spent / g.planned : 0" />
+        </div>
+      </UiRows>
     </UiPanel>
 
     <UiPanel
@@ -140,8 +161,10 @@ async function onReset() {
       :meta="`${fInt(stats.counts.all)} позиций`"
       class="col-span-4 max-phone:col-span-12"
     >
-      <div class="relative grid min-w-0 place-content-center">
-        <ChartRing :value="shareRing.value" :label="shareRing.label" sub="завершено" />
+      <div class="grid content-center justify-items-start gap-2">
+        <span class="num text-kpi font-semibold tracking-[-0.01em]">{{ shareRing.label }}</span>
+        <UiProgress :value="shareRing.value" class="w-full" />
+        <span class="text-sm text-soft">завершено</span>
       </div>
     </UiPanel>
 
@@ -150,9 +173,13 @@ async function onReset() {
       :meta="`завершено в ${TRACKING_YEAR}`"
       class="col-span-6 max-phone:col-span-12"
     >
-      <div class="relative min-h-[260px] min-w-0">
-        <ChartLine :labels="months.labels" :series="monthSeries" :height="330" :format="fInt" />
-      </div>
+      <UiBins
+        :labels="months.labels"
+        :values="months.values"
+        :highlight="monthHighlight"
+        :format="fInt"
+        class="grid-cols-6 max-phone:grid-cols-4"
+      />
     </UiPanel>
 
     <UiPanel title="Лучшее за год" meta="оценено на 5" class="col-span-6 max-phone:col-span-12">
@@ -182,9 +209,15 @@ async function onReset() {
     </UiPanel>
 
     <UiPanel title="Жанры" meta="позиций в коллекции" class="col-span-6 max-phone:col-span-12">
-      <div class="relative min-w-0">
-        <ChartBarList :rows="genres" thin :format="fInt" />
-      </div>
+      <UiRows>
+        <div v-for="g in genres" :key="g.label" class="grid gap-1.5 py-1.5">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="min-w-0 truncate text-sm text-soft">{{ g.label }}</span>
+            <span class="num text-sm font-medium">{{ fInt(g.value) }}</span>
+          </div>
+          <UiProgress :value="maxGenre ? g.value / maxGenre : 0" />
+        </div>
+      </UiRows>
     </UiPanel>
 
     <UiPanel
@@ -192,10 +225,16 @@ async function onReset() {
       meta="из 5 · у оценённых"
       class="col-span-6 max-phone:col-span-12"
     >
-      <div class="relative min-w-0">
-        <ChartBarList v-if="avgRows.length" :rows="avgRows" thin :format="fDec" />
-        <UiEmpty v-else>Оценок пока нет — откройте позицию и поставьте первую.</UiEmpty>
-      </div>
+      <UiRows v-if="avgRows.length">
+        <div v-for="r in avgRows" :key="r.label" class="grid gap-1.5 py-1.5">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="min-w-0 truncate text-sm text-soft">{{ r.label }}</span>
+            <span class="num text-sm font-medium">{{ fDec(r.value) }} / 5</span>
+          </div>
+          <UiProgress :value="r.value / 5" />
+        </div>
+      </UiRows>
+      <UiEmpty v-else>Оценок пока нет — откройте позицию и поставьте первую.</UiEmpty>
     </UiPanel>
 
     <UiPanel class="col-span-12 max-phone:col-span-12">

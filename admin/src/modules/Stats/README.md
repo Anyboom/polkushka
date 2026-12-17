@@ -18,12 +18,12 @@ statsRoutes  — роут /stats (name=ROUTES.STATS, meta { layout: 'shell', tit
 
 | Панель                  | Класс          | График                                                                                                                           |
 | ----------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Цели года               | `sp8`          | `ChartPlan` — `goals(list)`, формат `fInt`, пометка «цель взята» / «N осталось»                                                  |
-| Полкушка                | `sp4`          | `ChartRing` — доля завершённых `doneTotal/counts.all`, подпись `%` + «завершено»                                                 |
-| По месяцам              | `sp6`          | `ChartLine` — `monthBins`, высота 330, серия «Завершено»                                                                         |
+| Цели года               | `sp8`          | `goals(list)` — строки: тип, `UiProgress` потрачено/план, пометка «цель взята» / «N осталось»                                    |
+| Полкушка                | `sp4`          | KPI + `UiProgress` — доля завершённых `doneTotal/counts.all`, подпись `%` + «завершено»                                          |
+| По месяцам              | `sp6`          | `UiBins` — `monthBins` (сетка 6×2, максимум — янтарём)                                                                           |
 | Лучшее за год           | `sp6 best`     | строки пятёрок года (`doneYearOf` + `rating===5`, топ-5), обложка `UiCover s`, вал `5 / 5` в акценте; клик — на страницу позиции |
-| Жанры                   | `sp6`          | `ChartBarList` — `genreCounts`, `thin`                                                                                           |
-| Средняя оценка по типам | `sp6 avg-type` | `ChartBarList` — `avgRatingOf(byType(...))` для типов с оценками, формат `fDec`; пусто — `.empty`                                |
+| Жанры                   | `sp6`          | `UiRows` + `UiProgress` — `genreCounts`, доля от максимума                                                                       |
+| Средняя оценка по типам | `sp6 avg-type` | `UiRows` + `UiProgress` — `avgRatingOf(byType(...))` (из 5), формат `fDec`; пусто — `UiEmpty`                                    |
 | Данные полки            | `sp12`         | `.data-row`: экспорт JSON, импорт JSON, сброс демо-данных                                                                        |
 
 ## Данные полки
@@ -46,7 +46,7 @@ statsRoutes  — роут /stats (name=ROUTES.STATS, meta { layout: 'shell', tit
 - `useMediaStats(items)` — `stats` (doneYear, doing, counts, doneTotal), `months`,
   `genres`, `goals`, `doneYear`.
 - Чистые функции `avgRatingOf` / `byType` — средние оценки по типам.
-- Графики — `@/modules/Charts`; обложки — `UiCover` из `@/modules/Ui`.
+- Панели — `UiBins` (месяцы), `UiProgress` (цели, доля), `UiRows` (жанры, оценки); обложки — `UiCover`.
 
 ## Проверка
 

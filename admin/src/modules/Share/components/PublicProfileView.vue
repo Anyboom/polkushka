@@ -6,9 +6,17 @@ import { computed } from "vue";
 import type { MediaItem } from "@/common/types/media";
 import { MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
 import { fDec, fInt } from "@/common/utilities/format";
-import { ChartBars } from "@/modules/Charts";
 import { doingOf, statsAll, weeklyBins } from "@/modules/Library";
-import { UiCover, UiEmpty, UiKpi, UiKpiStrip, UiPanel, UiPill, UiProgress } from "@/modules/Ui";
+import {
+  UiBins,
+  UiCover,
+  UiEmpty,
+  UiKpi,
+  UiKpiStrip,
+  UiPanel,
+  UiPill,
+  UiProgress,
+} from "@/modules/Ui";
 
 const props = withDefaults(
   defineProps<{
@@ -105,12 +113,12 @@ function pctOf(i: MediaItem): number | null {
     </UiPanel>
 
     <UiPanel title="Завершено по неделям" :meta="weeklyMeta">
-      <ChartBars
+      <UiBins
         :labels="weekly.labels"
         :values="weekly.values"
         :highlight="weeklyHighlight"
-        :height="210"
         :format="fInt"
+        class="grid-cols-5 max-narrow:grid-cols-5"
       />
     </UiPanel>
 

@@ -7,7 +7,6 @@ import { useRouter } from "vue-router";
 import { ITEM_STATUS, ITEM_STATUS_KEYS, MEDIA_TYPES } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
 import { daysAgo, fInt, shortDate } from "@/common/utilities/format";
-import { ChartRing } from "@/modules/Charts";
 import {
   Button,
   Select,
@@ -23,6 +22,7 @@ import {
   UiIconBtn,
   UiPanel,
   UiPill,
+  UiProgress,
 } from "@/modules/Ui";
 
 import { useDeleteItem, useUpdateItem } from "../composables/useLibrary";
@@ -195,7 +195,11 @@ onUnmounted(() => {
       <UiPanel title="Прогресс" :meta="t?.unit ?? ''" class="col-span-4 max-phone:col-span-12">
         <div class="flex flex-wrap items-center gap-5">
           <template v-if="item.total">
-            <ChartRing :value="pct / 100" :label="`${pct}%`" sub="пройдено" />
+            <div class="grid w-32 shrink-0 content-center justify-items-start gap-2">
+              <span class="num text-kpi font-semibold tracking-[-0.01em]">{{ pct }}%</span>
+              <UiProgress :value="pct / 100" class="w-full" />
+              <span class="text-xs text-faint">пройдено</span>
+            </div>
             <div class="min-w-0">
               <div class="num text-kpi font-semibold">
                 {{ fInt(item.progress)

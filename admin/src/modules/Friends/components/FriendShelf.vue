@@ -7,9 +7,9 @@ import { computed } from "vue";
 import { MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
-import { ChartBars } from "@/modules/Charts";
 import { doingOf, formatAvg, statsAll, weeklyBins } from "@/modules/Library";
 import {
+  UiBins,
   UiCover,
   UiEmpty,
   UiIcon,
@@ -116,9 +116,13 @@ function progressOf(i: MediaItem): number {
 
       <!-- Завершено по неделям -->
       <UiPanel title="Завершено по неделям" meta="10 недель">
-        <div class="relative min-w-0">
-          <ChartBars :labels="weekly.labels" :values="weekly.values" :highlight="highlight" />
-        </div>
+        <UiBins
+          :labels="weekly.labels"
+          :values="weekly.values"
+          :highlight="highlight"
+          :format="fInt"
+          class="grid-cols-5 max-narrow:grid-cols-5"
+        />
       </UiPanel>
 
       <!-- Вся полка -->

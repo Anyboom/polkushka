@@ -7,8 +7,7 @@ import { useRouter } from "vue-router";
 import { MEDIA_TYPES } from "@/common/constants/media";
 import type { MediaType } from "@/common/types/media";
 import { fInt, mondayOf, parseIso } from "@/common/utilities/format";
-import { ChartBarList, ChartBars } from "@/modules/Charts";
-import { Button, UiKpi, UiKpiStrip, UiPanel } from "@/modules/Ui";
+import { Button, UiBins, UiKpi, UiKpiStrip, UiPanel, UiRows } from "@/modules/Ui";
 
 import { isRecent, useAdminShares, useAdminUsers } from "../composables/useAdmin";
 
@@ -101,9 +100,12 @@ function goTab(tab: string): void {
       meta="10 недель"
       class="col-span-6 max-phone:col-span-12"
     >
-      <div class="relative min-w-0">
-        <ChartBars :labels="regs.labels" :values="regs.values" />
-      </div>
+      <UiBins
+        :labels="regs.labels"
+        :values="regs.values"
+        :format="fInt"
+        class="grid-cols-5 max-narrow:grid-cols-5"
+      />
     </UiPanel>
 
     <UiPanel
@@ -111,9 +113,16 @@ function goTab(tab: string): void {
       meta="у скольких на полке"
       class="col-span-6 max-phone:col-span-12"
     >
-      <div class="relative min-w-0">
-        <ChartBarList :rows="top" />
-      </div>
+      <UiRows>
+        <div
+          v-for="r in top"
+          :key="r.label"
+          class="flex min-h-10 items-center justify-between gap-3 py-2"
+        >
+          <span class="min-w-0 truncate text-sm text-soft">{{ r.label }}</span>
+          <span class="num text-sm font-medium">{{ fInt(r.value) }}</span>
+        </div>
+      </UiRows>
     </UiPanel>
 
     <UiPanel
@@ -121,9 +130,16 @@ function goTab(tab: string): void {
       meta="позиций в коллекциях"
       class="col-span-6 max-phone:col-span-12"
     >
-      <div class="relative min-w-0">
-        <ChartBarList :rows="byType" />
-      </div>
+      <UiRows>
+        <div
+          v-for="r in byType"
+          :key="r.label"
+          class="flex min-h-10 items-center justify-between gap-3 py-2"
+        >
+          <span class="text-sm text-soft">{{ r.label }}</span>
+          <span class="num text-sm font-medium">{{ fInt(r.value) }}</span>
+        </div>
+      </UiRows>
     </UiPanel>
 
     <UiPanel title="Быстрые действия" class="col-span-6 max-phone:col-span-12">

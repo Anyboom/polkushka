@@ -7,7 +7,6 @@
 import { computed, ref } from "vue";
 import { MEDIA_TYPES } from "@/common/constants/media";
 import { daysAgo, fInt, shortDate } from "@/common/utilities/format";
-import { ChartBars } from "@/modules/Charts";
 import {
   AddItemDialog,
   doingOf,
@@ -21,6 +20,7 @@ import {
 import {
   Button,
   Skeleton,
+  UiBins,
   UiCardLink,
   UiCover,
   UiEmpty,
@@ -162,15 +162,13 @@ function ratioOf(i: MediaItem): number {
         </UiPanel>
 
         <UiPanel title="Завершено по неделям" :meta="`10 недель · всего ${fInt(weeksTotal)}`">
-          <div class="relative min-w-0">
-            <ChartBars
-              :labels="weekly.labels"
-              :values="weekly.values"
-              :highlight="weekHighlight"
-              :height="250"
-              :format="fInt"
-            />
-          </div>
+          <UiBins
+            :labels="weekly.labels"
+            :values="weekly.values"
+            :highlight="weekHighlight"
+            :format="fInt"
+            class="grid-cols-5 max-narrow:grid-cols-5"
+          />
         </UiPanel>
       </div>
 
