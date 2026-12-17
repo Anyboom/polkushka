@@ -1,23 +1,21 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 
 import { useTheme } from "@/modules/Theme";
 import { useSession } from "@/modules/Session";
 import { useFriendRequestsCount } from "@/modules/Friends";
-import { UiAvatar, UiIcon, UiIconBtn, UiSearch } from "@/modules/Ui";
+import { UiAvatar, UiIcon, UiIconBtn } from "@/modules/Ui";
 import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
 import type { RouteName } from "@/common/types/routes";
 
 const route = useRoute();
-const router = useRouter();
 const { theme, toggle } = useTheme();
 const { user } = useSession();
 const { data: requestsCount } = useFriendRequestsCount();
 
 const menuOpen = ref(false);
-const searchQuery = ref((route.query.q as string | undefined) ?? "");
 
 const NAV: Array<{ to: string; name: RouteName; label: string; icon: string }> = [
   { to: "/", name: ROUTES.DASHBOARD, label: "Обзор", icon: "grid" },
@@ -27,15 +25,6 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: string }> =
   { to: "/share", name: ROUTES.SHARE, label: "Публичный профиль", icon: "share" },
   { to: "/admin", name: ROUTES.ADMIN, label: "Админ-панель", icon: "shield" },
 ];
-
-function onSearch() {
-  const q = searchQuery.value;
-  if (route.name !== ROUTES.LIBRARY) {
-    void router.push({ name: ROUTES.LIBRARY, query: q ? { q } : {} });
-  } else {
-    void router.replace({ query: q ? { q } : {} });
-  }
-}
 </script>
 
 <template>
@@ -102,15 +91,6 @@ function onSearch() {
         >
           <UiIcon name="menu" />
         </UiIconBtn>
-        <div class="hidden min-w-0 flex-1 phone:block">
-          <UiSearch
-            v-model="searchQuery"
-            placeholder="Поиск по полке…"
-            aria-label="Поиск по полке"
-            class="w-[min(360px,42vw)]"
-            @update:model-value="onSearch"
-          />
-        </div>
       </header>
       <div
         v-show="menuOpen"
