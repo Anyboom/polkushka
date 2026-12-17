@@ -8,9 +8,9 @@ import { MEDIA_TYPES, STATUS_ORDER } from "@/common/constants/media";
 import { fDec, fInt } from "@/common/utilities/format";
 import { doingOf, statsAll, weeklyBins } from "@/modules/Library";
 import {
-  UiBins,
   UiCover,
   UiEmpty,
+  UiHeatStrip,
   UiKpi,
   UiKpiStrip,
   UiPanel,
@@ -37,15 +37,6 @@ const hiddenTodo = computed(() => props.showTodo === false);
 const shelf = computed(() => doingOf(props.list).slice(0, 8));
 
 const weekly = computed(() => weeklyBins(props.list, 10));
-
-/** Акцент как в демо: последняя неделя, если в ней были завершения, иначе максимум */
-const weeklyHighlight = computed(() => {
-  const values = weekly.value.values;
-  if (!values.length) return 0;
-  return (values[values.length - 1] ?? 0) > 0
-    ? values.length - 1
-    : values.indexOf(Math.max(...values));
-});
 
 const weeklyMeta = computed(() => (props.heading ? `10 недель · ${props.heading}` : "10 недель"));
 
@@ -113,13 +104,7 @@ function pctOf(i: MediaItem): number | null {
     </UiPanel>
 
     <UiPanel title="Завершено по неделям" :meta="weeklyMeta">
-      <UiBins
-        :labels="weekly.labels"
-        :values="weekly.values"
-        :highlight="weeklyHighlight"
-        :format="fInt"
-        class="grid-cols-5 max-narrow:grid-cols-5"
-      />
+      <UiHeatStrip :labels="weekly.labels" :values="weekly.values" />
     </UiPanel>
 
     <UiPanel title="Вся полка" :meta="`${fInt(list.length)} позиций`">

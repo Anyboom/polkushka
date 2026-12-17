@@ -9,9 +9,9 @@ import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
 import { doingOf, formatAvg, statsAll, weeklyBins } from "@/modules/Library";
 import {
-  UiBins,
   UiCover,
   UiEmpty,
+  UiHeatStrip,
   UiIcon,
   UiKpi,
   UiKpiStrip,
@@ -34,13 +34,6 @@ const items = computed(() => friend.value?.items ?? []);
 /* KPI-лента и недельные корзины — те же чистые функции, что у своей полки и pubBody демо */
 const stats = computed(() => statsAll(items.value));
 const weekly = computed(() => weeklyBins(items.value));
-/** Акцент: текущая неделя, если там есть завершения, иначе максимум (как в демо) */
-const highlight = computed(() => {
-  const values = weekly.value.values;
-  if (!values.length) return null;
-  if ((values.at(-1) ?? 0) > 0) return values.length - 1;
-  return values.indexOf(Math.max(...values));
-});
 
 /** «Сейчас на полке» — в работе, до 8 ячеек */
 const shelfDoing = computed(() => doingOf(items.value).slice(0, 8));
@@ -116,13 +109,7 @@ function progressOf(i: MediaItem): number {
 
       <!-- Завершено по неделям -->
       <UiPanel title="Завершено по неделям" meta="10 недель">
-        <UiBins
-          :labels="weekly.labels"
-          :values="weekly.values"
-          :highlight="highlight"
-          :format="fInt"
-          class="grid-cols-5 max-narrow:grid-cols-5"
-        />
+        <UiHeatStrip :labels="weekly.labels" :values="weekly.values" />
       </UiPanel>
 
       <!-- Вся полка -->

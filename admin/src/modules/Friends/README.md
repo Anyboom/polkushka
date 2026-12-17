@@ -38,7 +38,7 @@ routes.ts                 — /friends и /friends/:id (layout shell)
 ## Зависимости от других модулей
 
 - `@/modules/Library` — `statsAll`, `weeklyBins`, `doingOf`, `formatAvg` для полки друга.
-- `@/modules/Ui` — `UiBins` для «Завершено по неделям» (сетка значений).
+- `@/modules/Ui` — `UiHeatStrip` для «Завершено по неделям» (хит-полоса).
 - `@/modules/Ui` — `Button`, `UiCover`, `UiIcon`.
 
 ## Особенности

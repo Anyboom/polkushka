@@ -7,7 +7,7 @@ import { useRouter } from "vue-router";
 import { MEDIA_TYPES } from "@/common/constants/media";
 import type { MediaType } from "@/common/types/media";
 import { fInt, mondayOf, parseIso } from "@/common/utilities/format";
-import { Button, UiBins, UiKpi, UiKpiStrip, UiPanel, UiRows } from "@/modules/Ui";
+import { Button, UiHeatStrip, UiKpi, UiKpiStrip, UiPanel, UiRows } from "@/modules/Ui";
 
 import { isRecent, useAdminShares, useAdminUsers } from "../composables/useAdmin";
 
@@ -100,12 +100,7 @@ function goTab(tab: string): void {
       meta="10 недель"
       class="col-span-6 max-phone:col-span-12"
     >
-      <UiBins
-        :labels="regs.labels"
-        :values="regs.values"
-        :format="fInt"
-        class="grid-cols-5 max-narrow:grid-cols-5"
-      />
+      <UiHeatStrip :labels="regs.labels" :values="regs.values" />
     </UiPanel>
 
     <UiPanel

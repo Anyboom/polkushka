@@ -102,4 +102,4 @@ export { default as UiAvatar } from "./components/UiAvatar.vue";
 export { default as UiCountCard } from "./components/UiCountCard.vue";
 export { default as UiRows } from "./components/UiRows.vue";
 export { default as UiProgress } from "./components/UiProgress.vue";
-export { default as UiBins } from "./components/UiBins.vue";
+export { default as UiHeatStrip } from "./components/UiHeatStrip.vue";

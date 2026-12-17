@@ -25,7 +25,7 @@ Dashboard/
     (`doingOf`): обложка `UiCover l`, полоска прогресса, подпись
     «прогресс / объём · единица» + `daysAgo(last || added)`; клик/Enter/Space →
     `open(id)`; в подвале при >8 — «Все в работе — N» → `go('/library')`;
-  - панель «Завершено по неделям» — `UiBins` поверх `weeklyBins(items, 10)`,
+  - панель «Завершено по неделям» — `UiHeatStrip` поверх `weeklyBins(items, 10)`,
     акцент: текущая неделя, если пуста — неделя с максимумом; мета
     «10 недель · всего N».
 - **`.rail`**:
@@ -53,7 +53,7 @@ Dashboard/
 
 ## Зависимости
 
-`@/modules/Ui` (Button, UiIcon, UiCover, UiBins),
+`@/modules/Ui` (Button, UiIcon, UiCover, UiHeatStrip),
 `@/modules/Library` (данные и агрегаты), `@/common/utilities/format`,
 `@/common/constants/{media,routes}`. Разметка — утилиты Tailwind + примитивы Ui
 (`overview-grid`, `shelf`, `rail`, `kpis`, `panel`, `rows`, `row`, `card-link`,

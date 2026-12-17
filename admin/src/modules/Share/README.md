@@ -43,7 +43,7 @@ Query keys: `{ prefs: ['share','prefs'], code: (c) => ['share', c] }` (`shareKey
 
 - **PublicProfileView** — props: `list: MediaItem[]`, `showTodo?: boolean | null`, `heading?: string`.
   KPI-лента (`statsAll`), «Сейчас на полке» (`doingOf`, 8 ячеек .shelf), «Завершено по неделям»
-  (`UiBins` + `weeklyBins(list, 10)`, акцент — последняя неделя, иначе максимум), «Вся полка»
+  (`UiHeatStrip` + `weeklyBins(list, 10)`), «Вся полка»
   (таблица `.lib`, сортировка `STATUS_ORDER` + title, `cursor: default`). `showTodo: false`
   превращает KPI «Запланировано» в «— / скрыто владельцем».
 - **ShareSettingsView** — настройка имени и переключателей (PATCH по change/переключению),
@@ -56,5 +56,5 @@ Query keys: `{ prefs: ['share','prefs'], code: (c) => ['share', c] }` (`shareKey
 ## Зависимости внутри FEOD
 
 `common` (типы/константы/format/http) → `@/modules/Ui` (Button, Input, Switch, UiIcon, UiCover),
-`@/modules/Ui` (UiBins), `@/modules/Library` (statsAll, doingOf, weeklyBins, todoOf, useItems).
+`@/modules/Ui` (UiHeatStrip), `@/modules/Library` (statsAll, doingOf, weeklyBins, todoOf, useItems).
 Наружу модуль отдаёт только то, что перечислено в `index.ts`.

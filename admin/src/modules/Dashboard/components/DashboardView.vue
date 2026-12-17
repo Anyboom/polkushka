@@ -20,10 +20,10 @@ import {
 import {
   Button,
   Skeleton,
-  UiBins,
   UiCardLink,
   UiCover,
   UiEmpty,
+  UiHeatStrip,
   UiIcon,
   UiKpi,
   UiKpiStrip,
@@ -53,12 +53,6 @@ const recent = computed(() => doneYearOf(items.value).slice(0, 6));
 const weekly = computed(() => weeklyBins(items.value, 10));
 
 const weeksTotal = computed(() => weekly.value.values.reduce((sum, v) => sum + v, 0));
-/** Акцент: текущая неделя, если пуста — неделя с максимумом (порт drawCharts) */
-const weekHighlight = computed(() => {
-  const values = weekly.value.values;
-  const current = values.length - 1;
-  return (values[current] ?? 0) > 0 ? current : values.indexOf(Math.max(...values));
-});
 
 /** Динамическая подпись под заголовком: куда движется бэклог за 7 дней */
 const subLine = computed(() => {
@@ -162,13 +156,7 @@ function ratioOf(i: MediaItem): number {
         </UiPanel>
 
         <UiPanel title="Завершено по неделям" :meta="`10 недель · всего ${fInt(weeksTotal)}`">
-          <UiBins
-            :labels="weekly.labels"
-            :values="weekly.values"
-            :highlight="weekHighlight"
-            :format="fInt"
-            class="grid-cols-5 max-narrow:grid-cols-5"
-          />
+          <UiHeatStrip :labels="weekly.labels" :values="weekly.values" />
         </UiPanel>
       </div>
 

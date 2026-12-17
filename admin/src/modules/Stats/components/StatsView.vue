@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Экран «Статистика» — порт viewStats демо (app.js:355–410, 1020–1038) в
  *  числовом виде: цели — прогресс-полоски, доля полки — KPI, месяцы и списки —
- *  сетки значений (UiBins/UiRows). Все агрегаты — чистые функции/композаблы
+ *  хит-полосы и списки (UiHeatStrip/UiRows). Все агрегаты — композаблы
  *  Library; серверные данные — только кэш TanStack Query (useItems). */
 import { computed, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
@@ -20,9 +20,9 @@ import {
 } from "@/modules/Library";
 import {
   Button,
-  UiBins,
   UiCover,
   UiEmpty,
+  UiHeatStrip,
   UiPanel,
   UiProgress,
   UiRows,
@@ -35,13 +35,6 @@ const itemsQuery = useItems();
 const items = computed(() => itemsQuery.data.value ?? []);
 
 const { stats, months, genres, goals, doneYear } = useMediaStats(items);
-
-/** Акцентная ячейка месяцев: максимум, если он есть. */
-const monthHighlight = computed(() => {
-  const values = months.value.values;
-  const max = Math.max(0, ...values);
-  return max > 0 ? values.indexOf(max) : null;
-});
 
 const maxGenre = computed(() => Math.max(0, ...genres.value.map((g) => g.value)));
 
@@ -168,20 +161,6 @@ async function onReset() {
       </div>
     </UiPanel>
 
-    <UiPanel
-      title="По месяцам"
-      :meta="`завершено в ${TRACKING_YEAR}`"
-      class="col-span-6 max-phone:col-span-12"
-    >
-      <UiBins
-        :labels="months.labels"
-        :values="months.values"
-        :highlight="monthHighlight"
-        :format="fInt"
-        class="grid-cols-6 max-phone:grid-cols-4"
-      />
-    </UiPanel>
-
     <UiPanel title="Лучшее за год" meta="оценено на 5" class="col-span-6 max-phone:col-span-12">
       <UiRows v-if="best.length">
         <div
@@ -218,6 +197,22 @@ async function onReset() {
           <UiProgress :value="maxGenre ? g.value / maxGenre : 0" />
         </div>
       </UiRows>
+    </UiPanel>
+
+    <UiPanel
+      title="По месяцам"
+      :meta="`завершено в ${TRACKING_YEAR}`"
+      class="col-span-6 max-phone:col-span-12"
+    >
+      <UiHeatStrip
+        v-if="stats.doneYear"
+        :labels="months.labels"
+        :values="months.values"
+        cell="h-14"
+      />
+      <UiEmpty v-else
+        >В этом году пока ничего не завершено — добавьте позицию и закройте первую.</UiEmpty
+      >
     </UiPanel>
 
     <UiPanel
