@@ -192,32 +192,35 @@ onUnmounted(() => {
     </UiPanel>
 
     <div class="mt-3.5 grid grid-cols-12 gap-3.5">
-      <UiPanel title="Прогресс" :meta="t?.unit ?? ''" class="col-span-4 max-phone:col-span-12">
-        <div class="flex flex-wrap items-center gap-5">
-          <template v-if="item.total">
-            <div class="grid w-32 shrink-0 content-center justify-items-start gap-2">
-              <span class="num text-kpi font-semibold tracking-[-0.01em]">{{ pct }}%</span>
-              <UiProgress :value="pct / 100" class="w-full" />
-              <span class="text-xs text-faint">пройдено</span>
-            </div>
-            <div class="min-w-0">
-              <div class="num text-kpi font-semibold">
+      <UiPanel
+        title="Прогресс"
+        :meta="t?.unit ?? ''"
+        class="col-span-4 flex flex-col max-phone:col-span-12"
+      >
+        <template v-if="item.total">
+          <div class="grid gap-2.5">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="num text-kpi font-semibold">
                 {{ fInt(item.progress)
                 }}<small class="font-normal text-faint">
                   / {{ fInt(item.total) }} {{ t?.unit }}</small
                 >
-              </div>
-              <div class="mt-1 text-sm text-soft">
-                {{ pct }}% пройдено{{ item.last ? ` · активность ${daysAgo(item.last)}` : "" }}
-              </div>
+              </span>
+              <span class="num text-kpi font-semibold" :class="pct >= 100 ? 'text-amber' : ''"
+                >{{ pct }}%</span
+              >
             </div>
-          </template>
-          <p v-else class="text-sm text-soft">
-            Размер неизвестен — впишите его в поле «Всего» выше через редактирование.
-          </p>
-        </div>
+            <UiProgress :value="pct / 100" class="w-full" />
+            <div class="text-sm text-soft">
+              {{ pct }}% пройдено{{ item.last ? ` · активность ${daysAgo(item.last)}` : "" }}
+            </div>
+          </div>
+        </template>
+        <p v-else class="text-sm text-soft">
+          Размер неизвестен — впишите его в поле «Всего» выше через редактирование.
+        </p>
 
-        <div class="mt-[18px] flex flex-wrap items-center gap-2">
+        <div class="mt-auto flex flex-wrap items-center gap-2 pt-[18px]">
           <template v-if="isFilm">
             <Button
               v-if="item.progress >= item.total"
