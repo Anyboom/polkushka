@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useAttrs } from "vue";
 
 /** Данные обложки — минимальный срез сущности полки. */
 interface CoverItem {
@@ -21,6 +21,12 @@ const props = withDefaults(
 );
 
 defineEmits<{ (e: "open"): void }>();
+
+/** Атрибуты (class и пр.) уходят на сам корешок — так сайты применения
+ *  переопределяют ширину, как это делали контекстные правила прежней системы
+ *  (`.shelf .cell .cover { width: 100% }`, `.detail-head .cover.xl { … }`). */
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 
 /** Количество токенов обложки: --cover-1 … --cover-8. */
 const COVER_COUNT = 8;
@@ -82,7 +88,8 @@ const sizeClass = computed(() => {
     @click="link && $emit('open')"
   >
     <span
-      class="@container relative flex flex-col items-stretch justify-start gap-1 overflow-hidden rounded-cover bg-[var(--c)] pt-[9px] px-[9px] pb-2 text-white/95"
+      v-bind="attrs"
+      class="@container relative flex aspect-[3/4] shrink-0 flex-col items-stretch justify-start gap-1 overflow-hidden rounded-cover bg-[var(--c)] pt-[9px] px-[9px] pb-2 text-white/95"
       :class="[sizeClass, isMono && 'justify-end items-start']"
       :style="{ '--c': shade }"
     >

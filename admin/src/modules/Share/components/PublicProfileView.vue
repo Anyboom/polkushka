@@ -88,7 +88,7 @@ function pctOf(i: MediaItem): number | null {
         "
       >
         <div v-for="i in shelf" :key="i.id" class="grid min-w-0 gap-2">
-          <UiCover :item="i" size="l" />
+          <UiCover :item="i" size="l" class="w-full!" />
           <UiProgress :value="fracOf(i)" />
           <span class="num flex justify-between gap-2 text-sm text-faint whitespace-nowrap">
             <span class="min-w-0 truncate">

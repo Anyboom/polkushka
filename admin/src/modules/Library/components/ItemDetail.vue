@@ -154,7 +154,7 @@ onUnmounted(() => {
 
     <UiPanel>
       <div class="flex items-center gap-4 max-phone:flex-wrap">
-        <UiCover :item="item" size="xl" />
+        <UiCover :item="item" size="xl" class="w-24!" />
         <div class="min-w-0">
           <h1 class="text-title font-semibold tracking-[-0.01em]">{{ item.title }}</h1>
           <div class="mt-1.5 flex flex-wrap items-center gap-2 text-soft">

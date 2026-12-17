@@ -101,7 +101,7 @@ function progressOf(i: MediaItem): number {
       <UiPanel title="Сейчас на полке" :meta="`${fInt(stats.doing)} в работе`">
         <div v-if="shelfDoing.length" class="grid grid-cols-4 gap-3.5 max-phone:grid-cols-2">
           <div v-for="i in shelfDoing" :key="i.id" class="grid min-w-0 gap-2">
-            <UiCover :item="i" size="l" />
+            <UiCover :item="i" size="l" class="w-full!" />
             <UiProgress :value="progressOf(i)" />
             <span class="num flex justify-between gap-2 text-sm whitespace-nowrap text-faint">
               <span v-if="i.total" class="min-w-0 truncate">

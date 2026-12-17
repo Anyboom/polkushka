@@ -144,7 +144,7 @@ function ratioOf(i: MediaItem): number {
               @keydown.enter.prevent="emit('open', i.id)"
               @keydown.space.prevent="emit('open', i.id)"
             >
-              <UiCover :item="i" size="l" />
+              <UiCover :item="i" size="l" class="w-full!" />
               <UiProgress :value="ratioOf(i)" />
               <span class="num flex justify-between gap-2 whitespace-nowrap text-sm text-faint">
                 <span class="min-w-0 truncate"
