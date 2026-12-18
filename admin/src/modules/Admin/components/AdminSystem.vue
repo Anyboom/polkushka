@@ -16,13 +16,6 @@ const lastAudit = computed(() => (auditQuery.data.value ?? []).slice(0, 10));
 </script>
 
 <template>
-  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
-    <div>
-      <h1 class="text-title font-semibold tracking-[-0.01em]">Система</h1>
-      <p class="mt-1 text-soft">Демо-данные и журнал действий модераторов</p>
-    </div>
-  </div>
-
   <div class="grid grid-cols-12 gap-3.5">
     <UiPanel title="Демо-данные" meta="генератор" class="col-span-6 max-phone:col-span-12">
       <p class="text-sm">

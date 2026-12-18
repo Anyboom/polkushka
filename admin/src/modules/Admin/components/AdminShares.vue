@@ -37,13 +37,6 @@ function toggle(s: ShareLink): void {
 </script>
 
 <template>
-  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
-    <div>
-      <h1 class="text-title font-semibold tracking-[-0.01em]">Публичные профили</h1>
-      <p class="mt-1 text-soft">{{ fInt(activeCount) }} активных из {{ fInt(shares.length) }}</p>
-    </div>
-  </div>
-
   <UiPanel title="Ссылки-снимки" :meta="fInt(shares.length)">
     <div v-if="shares.length" class="min-w-0 overflow-x-auto">
       <table class="num w-full border-collapse">

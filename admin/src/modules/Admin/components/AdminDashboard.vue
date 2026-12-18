@@ -73,16 +73,6 @@ function goTab(tab: string): void {
 </script>
 
 <template>
-  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
-    <div>
-      <h1 class="text-title font-semibold tracking-[-0.01em]">Админ-панель</h1>
-      <p class="mt-1 text-soft">
-        {{ fInt(kpis.users) }} пользователей · {{ fInt(kpis.items) }} позиций на всех полках ·
-        {{ fInt(kpis.banned) }} заблокировано
-      </p>
-    </div>
-  </div>
-
   <div class="mb-3.5">
     <UiKpiStrip>
       <UiKpi label="Пользователи" :lead="true">{{ fInt(kpis.users) }}</UiKpi>

@@ -65,13 +65,6 @@ function resetFilters(): void {
 </script>
 
 <template>
-  <div class="mb-5 flex items-end justify-between gap-4 max-phone:flex-wrap max-phone:items-start">
-    <div>
-      <h1 class="text-title font-semibold tracking-[-0.01em]">Пользователи</h1>
-      <p class="mt-1 text-soft">Показано {{ fInt(list.length) }} из {{ fInt(counts.all) }}</p>
-    </div>
-  </div>
-
   <div
     role="group"
     aria-label="Фильтр пользователей"
