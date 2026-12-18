@@ -32,7 +32,7 @@ function countOf(key: StatusFilter): number {
 
 <template>
   <div
-    class="inline-flex max-w-full overflow-x-auto rounded-lg bg-raised p-0.5 max-phone:w-full max-phone:[scrollbar-width:none]"
+    class="inline-flex max-w-full overflow-x-auto rounded-full bg-raised p-0.5 max-phone:w-full max-phone:[scrollbar-width:none]"
     role="group"
     aria-label="Фильтр по статусу"
   >
@@ -40,7 +40,7 @@ function countOf(key: StatusFilter): number {
       v-for="s in SEGMENTS"
       :key="s.key"
       type="button"
-      class="h-7 flex-none rounded-md px-2.5 text-soft transition-colors hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
+      class="h-8 flex-none rounded-full px-2.5 text-soft transition-colors hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-sm"
       :aria-pressed="status === s.key"
       @click="emit('select', s.key)"
     >
