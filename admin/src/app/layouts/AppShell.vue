@@ -101,7 +101,7 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
                 }}</span>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" class="w-56">
+            <DropdownMenuContent side="top" align="start" :side-offset="8" class="w-56">
               <DropdownMenuLabel class="grid gap-0.5">
                 <span class="font-medium">{{ user?.name }}</span>
                 <span class="text-xs font-normal text-faint">@{{ user?.username }}</span>
