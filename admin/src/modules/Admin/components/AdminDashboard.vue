@@ -146,7 +146,7 @@ function goTab(tab: string): void {
           Публичные профили — {{ fInt(kpis.shares) }}
         </Button>
         <Button type="button" variant="secondary" @click="goTab('system')">
-          Экспорт и журнал действий
+          Журнал действий
         </Button>
       </div>
     </UiPanel>

@@ -12,7 +12,6 @@ export {
   useCreateItem,
   useDeleteItem,
   useFilteredItems,
-  useImportItems,
   useItem,
   useItems,
   useUpdateItem,
@@ -57,14 +56,7 @@ export type {
 export { SORT_LABELS } from "./types/library.types";
 
 /* API-функции (нужны модулям Friends/Share/Admin для читаемых срезов полки) */
-export {
-  createItem,
-  deleteItem,
-  fetchItems,
-  importItems,
-  isExportPayload,
-  updateItem,
-} from "./api/libraryApi";
+export { createItem, deleteItem, fetchItems, updateItem } from "./api/libraryApi";
 
 /* Компоненты */
 export { default as CountCards } from "./components/CountCards.vue";

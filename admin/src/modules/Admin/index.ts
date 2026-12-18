@@ -37,7 +37,7 @@ export type {
   ShareLink,
 } from "./types/admin.types";
 
-/* API (нужен для экспорта JSON в System) */
+/* API (используется композаблами useAdmin) */
 export { fetchAdminAudit, fetchAdminShares, fetchAdminUser, fetchAdminUsers } from "./api/adminApi";
 
 /* Роуты (страницы модуля может импортировать только index.ts — правило FEOD).

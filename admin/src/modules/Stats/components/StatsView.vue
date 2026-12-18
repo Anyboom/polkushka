@@ -9,26 +9,9 @@ import { useRouter } from "vue-router";
 import { MEDIA_TYPES, MEDIA_TYPE_KEYS } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
 import { TRACKING_YEAR, fDec, fInt, shortDate } from "@/common/utilities/format";
-import {
-  avgRatingOf,
-  byType,
-  isExportPayload,
-  useDeleteItem,
-  useImportItems,
-  useItems,
-  useMediaStats,
-} from "@/modules/Library";
+import { avgRatingOf, byType, useDeleteItem, useItems, useMediaStats } from "@/modules/Library";
 import { useSession } from "@/modules/Session";
-import {
-  Button,
-  UiCover,
-  UiEmpty,
-  UiHeatStrip,
-  UiPanel,
-  UiProgress,
-  UiRows,
-  buttonVariants,
-} from "@/modules/Ui";
+import { Button, UiCover, UiEmpty, UiHeatStrip, UiPanel, UiProgress, UiRows } from "@/modules/Ui";
 
 import GoalsSheet from "./GoalsSheet.vue";
 
@@ -69,37 +52,7 @@ const avgRows = computed(() =>
   }),
 );
 
-// Экспорт / импорт / сброс (порт app.js:1485–1509).
-function exportJson() {
-  const blob = new Blob([JSON.stringify(items.value, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "polkushka-export.json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-const importItems = useImportItems();
-
-function onImportFile(e: Event) {
-  const input = e.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data: unknown = JSON.parse(String(reader.result));
-      if (!isExportPayload(data)) throw new Error("Плохой формат экспорта");
-      importItems.mutate(data);
-    } catch {
-      alert("Файл не похож на экспорт Полкушки: нужен JSON-массив позиций.");
-    }
-  };
-  reader.readAsText(file);
-  // Повторный выбор того же файла снова вызывает change.
-  input.value = "";
-}
-
+// Сброс (порт app.js:1485–1509) — единственное действие над данными полки.
 const deleteItem = useDeleteItem();
 
 // Сброс — двухшаговое подтверждение (как twoStepReset демо): первый клик
@@ -253,24 +206,16 @@ async function onReset() {
         <div>
           <h2 class="text-section font-semibold">Данные полки</h2>
           <p class="mt-1.5 max-w-[56ch] text-sm text-soft">
-            Полкушка хранится в этом браузере. Скачайте файл, чтобы перенести её на другое
-            устройство, или загрузите файл обратно.
+            Полкушка хранится в этом браузере. Сброс удалит все позиции полки.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="secondary" @click="exportJson">Экспорт JSON</Button>
-          <label :class="buttonVariants({ variant: 'secondary' })" class="cursor-pointer">
-            Импорт JSON
-            <input type="file" accept="application/json" class="hidden" @change="onImportFile" />
-          </label>
-          <button
-            type="button"
-            class="cursor-pointer self-center border-0 bg-transparent p-0 text-left text-sm text-negative hover:underline"
-            @click="onReset"
-          >
-            {{ resetLabel }}
-          </button>
-        </div>
+        <button
+          type="button"
+          class="cursor-pointer self-center border-0 bg-transparent p-0 text-left text-sm text-negative hover:underline"
+          @click="onReset"
+        >
+          {{ resetLabel }}
+        </button>
       </div>
     </UiPanel>
   </div>

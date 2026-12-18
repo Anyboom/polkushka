@@ -12,7 +12,7 @@ import {
 
 import type { MediaItem } from "@/common/types/media";
 
-import { createItem, deleteItem, fetchItems, importItems, updateItem } from "../api/libraryApi";
+import { createItem, deleteItem, fetchItems, updateItem } from "../api/libraryApi";
 import type {
   LibraryFilters,
   LibrarySort,
@@ -54,17 +54,6 @@ export function useCreateItem() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (dto: CreateItemDto) => createItem(dto),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: libraryKeys.all() });
-    },
-  });
-}
-
-/** Массовый импорт файла экспорта (последовательные POST — приемлемо для мока) */
-export function useImportItems() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (list: MediaItem[]) => importItems(list),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: libraryKeys.all() });
     },

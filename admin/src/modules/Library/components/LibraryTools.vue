@@ -1,12 +1,8 @@
 <script setup lang="ts">
 /** Инструменты библиотеки: поиск (q через v-model наверх), тумблер «только
- *  избранное», статусы (slot), Экспорт/Импорт JSON. Экспорт — текущий список
- *  из кэша; импорт — FileReader + POST каждого элемента (как в демо, но через
- *  API). Синхронизацию q с route.query.q (и топбаром) держит страница. */
-import { Button, UiIcon, UiIconBtn, UiSearch } from "@/modules/Ui";
-
-import { isExportPayload } from "../api/libraryApi";
-import { useImportItems, useItems } from "../composables/useLibrary";
+ *  избранное», статусы (slot). Синхронизацию q с route.query.q (и топбаром)
+ *  держит страница. */
+import { UiIcon, UiIconBtn, UiSearch } from "@/modules/Ui";
 
 defineProps<{
   q: string;
@@ -21,40 +17,6 @@ const emit = defineEmits<{
 
 function onQ(value: string | number) {
   emit("update:q", String(value));
-}
-
-const importItems = useImportItems();
-const itemsQuery = useItems();
-
-/** Экспорт: Blob polkushka-export.json — как в демо exportJson */
-function exportJson() {
-  const blob = new Blob([JSON.stringify(itemsQuery.data.value ?? [], null, 2)], {
-    type: "application/json",
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "polkushka-export.json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-/** Импорт: файл → JSON-массив → POST каждого элемента; ошибка разбора — alert */
-function onFileChange(e: Event) {
-  const input = e.target as HTMLInputElement;
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data: unknown = JSON.parse(String(reader.result));
-      if (!isExportPayload(data)) throw new Error("bad payload");
-      importItems.mutate(data);
-    } catch {
-      alert("Файл не похож на экспорт Полкушки");
-    }
-  };
-  reader.readAsText(file);
-  input.value = "";
 }
 </script>
 
@@ -77,12 +39,5 @@ function onFileChange(e: Event) {
       <UiIcon :name="favOnly ? 'starFill' : 'star'" />
     </UiIconBtn>
     <slot />
-    <Button type="button" variant="ghost" class="ml-auto max-phone:hidden" @click="exportJson">
-      Экспорт
-    </Button>
-    <label class="max-phone:hidden">
-      <input type="file" accept="application/json" class="hidden" @change="onFileChange" />
-      <Button variant="ghost" as="span" class="cursor-pointer">Импорт</Button>
-    </label>
   </div>
 </template>

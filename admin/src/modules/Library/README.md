@@ -7,7 +7,7 @@
 
 ```
 Library/
-  api/libraryApi.ts        — ofetch-клиент: CRUD /items, импорт файла экспорта
+  api/libraryApi.ts        — ofetch-клиент: CRUD /items
   types/library.types.ts   — LibraryFilters/LibrarySort, Create/UpdateItemDto, SORT_LABELS
   composables/useLibrary.ts   — TanStack Query: useItems/useItem/мутации, applyLibraryFilters
   composables/useMediaStats.ts — все агрегаты демо (чистые функции + useMediaStats)

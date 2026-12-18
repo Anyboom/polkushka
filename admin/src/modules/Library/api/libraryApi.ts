@@ -23,30 +23,3 @@ export function updateItem(id: string, dto: UpdateItemDto): Promise<MediaItem> {
 export function deleteItem(id: string): Promise<void> {
   return http<void>(`items/${id}`, { method: "DELETE" });
 }
-
-/** Валидация массива из файла экспорта «Полкушки» (как в демо importJson) */
-export function isExportPayload(value: unknown): value is MediaItem[] {
-  return (
-    Array.isArray(value) &&
-    value.every((x) => !!x && typeof x === "object" && "title" in x && "type" in x)
-  );
-}
-
-/** Импорт файла экспорта: на каждый элемент — POST /items (приемлемо для мока) */
-export async function importItems(list: MediaItem[]): Promise<MediaItem[]> {
-  const created: MediaItem[] = [];
-  for (const x of list) {
-    created.push(
-      await createItem({
-        type: x.type,
-        title: x.title,
-        creator: x.creator,
-        year: x.year,
-        genre: x.genre,
-        total: x.total,
-        status: x.status,
-      }),
-    );
-  }
-  return created;
-}
