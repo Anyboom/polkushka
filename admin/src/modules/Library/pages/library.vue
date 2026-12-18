@@ -7,7 +7,7 @@ import { useRoute, useRouter } from "vue-router";
 import { MEDIA_TYPES, ITEM_STATUS } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
 import { fInt } from "@/common/utilities/format";
-import { Button, UiCardLink, UiEmpty, UiIcon, UiPanel } from "@/modules/Ui";
+import { Button, UiCardLink, UiEmpty, UiPanel } from "@/modules/Ui";
 
 import CountCards from "../components/CountCards.vue";
 import LibraryTable from "../components/LibraryTable.vue";
@@ -80,7 +80,7 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
       <h1 class="text-title font-semibold tracking-[-0.01em]">Библиотека</h1>
       <p class="mt-1 text-soft">Книги, сериалы, фильмы и игры на одной полке</p>
     </div>
-    <Button @click="addOpen = true"><UiIcon name="plus" />Добавить</Button>
+    <Button @click="addOpen = true">Добавить</Button>
   </div>
 
   <CountCards :counts="stats.counts" :type="store.type" @select="store.setType" />

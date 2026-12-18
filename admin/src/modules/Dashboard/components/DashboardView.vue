@@ -24,7 +24,6 @@ import {
   UiCover,
   UiEmpty,
   UiHeatStrip,
-  UiIcon,
   UiKpi,
   UiKpiStrip,
   UiPanel,
@@ -81,7 +80,7 @@ function ratioOf(i: MediaItem): number {
       <h1 class="text-title font-semibold tracking-[-0.01em]">Обзор</h1>
       <p class="mt-1 text-soft">{{ subLine }}</p>
     </div>
-    <Button @click="onAdd"><UiIcon name="plus" />Добавить</Button>
+    <Button @click="onAdd">Добавить</Button>
   </div>
 
   <!-- Загрузка: skeleton-панели той же структуры, что и данные -->
