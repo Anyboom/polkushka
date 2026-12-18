@@ -8,7 +8,7 @@ import { computed, ref } from "vue";
 import { MEDIA_TYPES } from "@/common/constants/media";
 import { TRACKING_YEAR, daysAgo, fInt, shortDate } from "@/common/utilities/format";
 import {
-  AddItemDialog,
+  AddItemSheet,
   doingOf,
   doneYearOf,
   formatAvg,
@@ -235,5 +235,5 @@ function ratioOf(i: MediaItem): number {
     </div>
   </template>
 
-  <AddItemDialog v-model:open="addOpen" />
+  <AddItemSheet v-model:open="addOpen" />
 </template>

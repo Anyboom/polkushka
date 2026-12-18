@@ -1,6 +1,6 @@
 <script setup lang="ts">
-/** Диалог «Цели года»: Formisch-форма на 4 числовых поля (по типам медиа),
- *  сохранение — PATCH /me/goals через useGoals. Открывается из панели целей. */
+/** Шит «Цели года» (drawer справа): Formisch-форма на 4 числовых поля (по типам
+ *  медиа), сохранение — PATCH /me/goals через useGoals. Открывается из панели целей. */
 import { Field, Form, reset, useForm } from "@formisch/vue";
 import { watch } from "vue";
 import * as v from "valibot";
@@ -8,12 +8,12 @@ import * as v from "valibot";
 import { MEDIA_TYPE_KEYS } from "@/common/constants/media";
 import {
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
   Input,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetTitle,
 } from "@/modules/Ui";
 import { useGoals } from "@/modules/Session";
 import type { MediaType } from "@/common/types/media";
@@ -86,14 +86,14 @@ async function submit(output: GoalsOutput): Promise<void> {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="p-0 sm:max-w-md">
-      <Form :of="form" class="grid gap-3.5 p-6" @submit="submit">
-        <DialogTitle>Цели года</DialogTitle>
-        <DialogDescription class="sr-only">
-          Сколько позиций каждого типа закрыть в {{ new Date().getFullYear() }} году
-        </DialogDescription>
+  <Sheet v-model:open="open">
+    <SheetContent class="overflow-y-auto p-6 sm:max-w-md">
+      <SheetTitle>Цели года</SheetTitle>
+      <SheetDescription class="sr-only">
+        Сколько позиций каждого типа закрыть в {{ new Date().getFullYear() }} году
+      </SheetDescription>
 
+      <Form :of="form" class="mt-4 grid gap-3.5" @submit="submit">
         <div class="grid grid-cols-2 gap-3">
           <Field v-for="key in MEDIA_TYPE_KEYS" :key="key" :of="form" :path="[key]" v-slot="field">
             <div class="grid gap-2">
@@ -119,13 +119,13 @@ async function submit(output: GoalsOutput): Promise<void> {
           </Field>
         </div>
 
-        <DialogFooter class="mt-1">
+        <SheetFooter class="mt-1">
           <Button type="button" variant="ghost" @click="open = false">Отмена</Button>
           <Button type="submit" :disabled="saveGoals.isPending.value">
             {{ saveGoals.isPending.value ? "Сохраняем…" : "Сохранить" }}
           </Button>
-        </DialogFooter>
+        </SheetFooter>
       </Form>
-    </DialogContent>
-  </Dialog>
+    </SheetContent>
+  </Sheet>
 </template>

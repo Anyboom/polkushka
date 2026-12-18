@@ -13,7 +13,7 @@ import CountCards from "../components/CountCards.vue";
 import LibraryTable from "../components/LibraryTable.vue";
 import LibraryTools from "../components/LibraryTools.vue";
 import StatusSegmented from "../components/StatusSegmented.vue";
-import AddItemDialog from "../components/AddItemDialog.vue";
+import AddItemSheet from "../components/AddItemSheet.vue";
 import { useFilteredItems, useItems } from "../composables/useLibrary";
 import { useMediaStats } from "../composables/useMediaStats";
 import { useLibraryStore } from "../store/libraryStore";
@@ -106,5 +106,5 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
     </UiEmpty>
   </UiPanel>
 
-  <AddItemDialog v-model:open="addOpen" />
+  <AddItemSheet v-model:open="addOpen" />
 </template>

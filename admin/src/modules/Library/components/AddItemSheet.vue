@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/** Диалог «Добавить на полку» — порт addDialog из демо. Форма на Formisch
- *  (valibot-схема AddItemSchema): валидация, типизированный submit, сброс при
- *  открытии. Label автора и единица объёма подстраиваются под тип. */
+/** Шит «Добавить на полку» (drawer справа) — порт addDialog из демо. Форма на
+ *  Formisch (valibot-схема AddItemSchema): валидация, типизированный submit,
+ *  сброс при открытии. Label автора и единица объёма подстраиваются под тип. */
 import { Field, Form, getInput, reset, useForm } from "@formisch/vue";
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -16,17 +16,17 @@ import {
 import { ROUTES } from "@/common/constants/routes";
 import {
   Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
   Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetTitle,
 } from "@/modules/Ui";
 
 import { useCreateItem } from "../composables/useLibrary";
@@ -83,12 +83,12 @@ async function submit(output: AddItemOutput): Promise<void> {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="p-0 sm:max-w-md">
-      <Form :of="form" class="grid gap-3.5 p-6" @submit="submit">
-        <DialogTitle>Добавить на полку</DialogTitle>
-        <DialogDescription class="sr-only">Новая позиция библиотеки</DialogDescription>
+  <Sheet v-model:open="open">
+    <SheetContent class="overflow-y-auto p-6 sm:max-w-md">
+      <SheetTitle>Добавить на полку</SheetTitle>
+      <SheetDescription class="sr-only">Новая позиция библиотеки</SheetDescription>
 
+      <Form :of="form" class="mt-4 grid gap-3.5" @submit="submit">
         <div class="grid gap-2">
           <label for="f-type" class="font-medium text-sm">Тип</label>
           <Field :of="form" :path="['type']" v-slot="field">
@@ -222,11 +222,11 @@ async function submit(output: AddItemOutput): Promise<void> {
           </Field>
         </div>
 
-        <DialogFooter class="mt-1">
+        <SheetFooter class="mt-1">
           <Button type="button" variant="ghost" @click="open = false">Отмена</Button>
           <Button type="submit" :disabled="form.isSubmitting">Добавить</Button>
-        </DialogFooter>
+        </SheetFooter>
       </Form>
-    </DialogContent>
-  </Dialog>
+    </SheetContent>
+  </Sheet>
 </template>

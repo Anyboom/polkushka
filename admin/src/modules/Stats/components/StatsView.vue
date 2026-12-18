@@ -30,7 +30,7 @@ import {
   buttonVariants,
 } from "@/modules/Ui";
 
-import GoalsDialog from "./GoalsDialog.vue";
+import GoalsSheet from "./GoalsSheet.vue";
 
 const router = useRouter();
 
@@ -246,7 +246,7 @@ async function onReset() {
       <UiEmpty v-else>Оценок пока нет — откройте позицию и поставьте первую.</UiEmpty>
     </UiPanel>
 
-    <GoalsDialog v-model:open="goalsOpen" :goals="user?.goals ?? {}" />
+    <GoalsSheet v-model:open="goalsOpen" :goals="user?.goals ?? {}" />
 
     <UiPanel class="col-span-12 max-phone:col-span-12">
       <div class="flex flex-wrap items-center justify-between gap-6">

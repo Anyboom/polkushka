@@ -68,7 +68,7 @@ export {
 
 /* Компоненты */
 export { default as CountCards } from "./components/CountCards.vue";
-export { default as AddItemDialog } from "./components/AddItemDialog.vue";
+export { default as AddItemSheet } from "./components/AddItemSheet.vue";
 export { default as ItemDetail } from "./components/ItemDetail.vue";
 export { default as LibraryTable } from "./components/LibraryTable.vue";
 export { default as LibraryTools } from "./components/LibraryTools.vue";
