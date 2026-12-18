@@ -68,12 +68,22 @@ export const friendsHandlers = [
         return row ? [row] : [];
       })
       .flatMap((row) =>
-        row.items
-          .filter((item) => item.status === "done" && item.finished !== null)
-          .map((item) => ({ user: toFriendUser(row), item })),
+        row.items.flatMap((item) => {
+          /* Завершение — самое сильное событие; для «в работе» — начало,
+           * для остального — добавление на полку. */
+          if (item.status === "done" && item.finished)
+            return [{ user: toFriendUser(row), item, event: "finished", at: item.finished }];
+          if (item.status === "doing")
+            return [
+              { user: toFriendUser(row), item, event: "started", at: item.last ?? item.added },
+            ];
+          return item.added
+            ? [{ user: toFriendUser(row), item, event: "added", at: item.added }]
+            : [];
+        }),
       )
-      .sort((a, b) => (b.item.finished ?? "").localeCompare(a.item.finished ?? ""))
-      .slice(0, 8);
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 12);
     return ok(feed);
   }),
 

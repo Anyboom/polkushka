@@ -1,6 +1,6 @@
 # Friends
 
-Друзья «Полкушки»: заявки, лента завершений, поиск кандидатов и публичная полка друга.
+Друзья «Полкушки»: заявки, лента активности друзей, поиск кандидатов и публичная полка друга.
 Порт `viewFriends`/`viewFriend`/`pubBody` из демо (`polkushka-demo` app.js) на Vue + TanStack Query.
 
 ## Структура
@@ -32,7 +32,8 @@ routes.ts                 — /friends и /friends/:id (layout shell)
 - `POST /friends { id }` · `DELETE /friends/:id`
 - `POST /friend-requests/:id/accept` · `POST /friend-requests/:id/decline`
 - `GET /friends/discover?q=` → `FriendUser[]` (до 6; не друзья/не заявки)
-- `GET /friends/feed` → `{ user: { id, name }, item: MediaItem }[]` (топ-8 завершений)
+- `GET /friends/feed` → `{ user: { id, name }, item: MediaItem, event, at }[]`
+  (активность друзей: finished/started/added, топ-12)
 - `GET /friends/:id` → `FriendUser & { items: MediaItem[] }` | 404
 
 ## Зависимости от других модулей

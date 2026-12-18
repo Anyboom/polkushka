@@ -34,7 +34,7 @@ export function fetchDiscoverFriends(q: string): Promise<FriendUser[]> {
   return http<FriendUser[]>("friends/discover", { query: { q } });
 }
 
-/** GET /friends/feed — завершённое друзей, топ-8 (сортировка на сервере) */
+/** GET /friends/feed — активность друзей (завершения/начала/добавления, топ-12) */
 export function fetchFriendsFeed(): Promise<FeedEntry[]> {
   return http<FeedEntry[]>("friends/feed");
 }

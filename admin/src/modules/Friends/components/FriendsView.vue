@@ -7,7 +7,7 @@ import { useRouter } from "vue-router";
 
 import { MEDIA_TYPES } from "@/common/constants/media";
 import { ROUTES } from "@/common/constants/routes";
-import { fInt, shortDate } from "@/common/utilities/format";
+import { daysAgo, fInt } from "@/common/utilities/format";
 import {
   Button,
   UiAvatar,
@@ -18,6 +18,8 @@ import {
   UiRows,
   UiSearch,
 } from "@/modules/Ui";
+
+import type { FeedEvent } from "../types/friends.types";
 
 import {
   useAcceptRequest,
@@ -48,9 +50,16 @@ const accepting = computed(() => accept.isPending.value);
 const declining = computed(() => decline.isPending.value);
 const adding = computed(() => add.isPending.value);
 
-/** Лента: сервер уже отсортировал и отрезал топ-8; страховка по finished для shortDate */
+/** Лента: сервер отсортировал и отрезал топ-12; страховка по дате события */
 const { data: feedRaw } = useFriendsFeed();
-const feed = computed(() => (feedRaw.value ?? []).filter((entry) => !!entry.item.finished));
+const feed = computed(() => (feedRaw.value ?? []).filter((entry) => !!entry.at));
+
+/** Глагол события: «Аня закончила…», «начал…», «добавил…» */
+const EVENT_VERBS: Record<FeedEvent, string> = {
+  finished: "закончил(а)",
+  started: "начал(а)",
+  added: "добавил(а)",
+};
 
 /** Поиск кандидатов: q реактивен → ключ и запрос обновляются на каждый ввод */
 const findQ = ref("");
@@ -146,27 +155,27 @@ onUnmounted(() => clearTimeout(disarmTimer));
       <UiEmpty v-else>Пока никого. Найдите друзей ниже — в демо заявки принимаются сразу.</UiEmpty>
     </UiPanel>
 
-    <!-- Лента друзей -->
-    <UiPanel v-if="feed.length" title="Лента друзей" meta="завершено недавно">
+    <!-- Лента активности друзей -->
+    <UiPanel v-if="feed.length" title="Активность друзей" meta="недавно">
       <UiRows>
         <div
           v-for="entry in feed"
-          :key="`${entry.user.id}-${entry.item.id}`"
+          :key="`${entry.user.id}-${entry.item.id}-${entry.event}`"
           class="flex min-h-[52px] items-center gap-3 py-2"
         >
           <UiCover :item="entry.item" size="m" />
           <span class="grid min-w-0 gap-px">
             <b class="truncate text-sm font-medium">{{ entry.item.title }}</b>
             <span class="truncate text-xs text-faint">
-              {{ entry.user.name }} · {{ MEDIA_TYPES[entry.item.type].one.toLowerCase() }} ·
-              {{ shortDate(entry.item.finished ?? "") }}
+              {{ entry.user.name }} — {{ EVENT_VERBS[entry.event] }} ·
+              {{ MEDIA_TYPES[entry.item.type].one.toLowerCase() }} · {{ daysAgo(entry.at) }}
             </span>
           </span>
           <span class="num ml-auto whitespace-nowrap text-sm text-faint">
-            <template v-if="entry.item.rating"
+            <template v-if="entry.event === 'finished' && entry.item.rating"
               >{{ entry.item.rating }}<small class="font-normal text-faint"> / 5</small></template
             >
-            <template v-else>—</template>
+            <template v-else>&nbsp;</template>
           </span>
         </div>
       </UiRows>
