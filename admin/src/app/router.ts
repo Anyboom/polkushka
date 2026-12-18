@@ -9,6 +9,7 @@ import { statsRoutes } from "@/modules/Stats";
 import { friendsRoutes } from "@/modules/Friends";
 import { shareRoutes } from "@/modules/Share";
 import { adminRoutes } from "@/modules/Admin";
+import { profileRoutes } from "@/modules/Profile";
 import { fetchMe, sessionKeys } from "@/modules/Session";
 
 const routes: RouteRecordRaw[] = [
@@ -19,6 +20,7 @@ const routes: RouteRecordRaw[] = [
   ...friendsRoutes,
   ...shareRoutes,
   ...adminRoutes,
+  ...profileRoutes,
   {
     path: "/:pathMatch(.*)*",
     name: ROUTES.NOT_FOUND,

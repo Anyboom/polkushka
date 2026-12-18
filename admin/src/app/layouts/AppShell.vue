@@ -2,7 +2,6 @@
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import RenameDialog from "./RenameDialog.vue";
 import { useTheme } from "@/modules/Theme";
 import { useSession, useLogout } from "@/modules/Session";
 import { useFriendRequestsCount } from "@/modules/Friends";
@@ -29,7 +28,6 @@ const { theme, toggle } = useTheme();
 const { user } = useSession();
 const { data: requestsCount } = useFriendRequestsCount();
 const logout = useLogout();
-const renameOpen = ref(false);
 
 /** Выход: чистим кэш и уводим на страницу входа (гард подхватит 401) */
 async function onLogout(): Promise<void> {
@@ -93,7 +91,11 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
                 aria-label="Меню пользователя"
                 class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left text-sm text-soft transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-amber focus-visible:outline-offset-2"
               >
-                <UiAvatar :name="user?.name ?? ''" class="h-[26px] w-[26px] text-[11px]" />
+                <UiAvatar
+                  :name="user?.name ?? ''"
+                  :src="user?.avatar"
+                  class="h-[26px] w-[26px] text-[11px]"
+                />
                 <span class="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{{
                   user?.name
                 }}</span>
@@ -105,7 +107,9 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
                 <span class="text-xs font-normal text-faint">@{{ user?.username }}</span>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem @click="renameOpen = true">Переименовать</DropdownMenuItem>
+              <DropdownMenuItem @click="router.push({ name: ROUTES.PROFILE })">
+                Профиль
+              </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" @click="onLogout">Выйти</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -120,8 +124,6 @@ const NAV: Array<{ to: string; name: RouteName; label: string; icon: UiIconName 
         </div>
       </div>
     </aside>
-
-    <RenameDialog v-model:open="renameOpen" />
 
     <div class="min-w-0">
       <header

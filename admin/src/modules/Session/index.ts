@@ -1,9 +1,12 @@
 export {
-  useSession,
-  sessionKeys,
   fetchMe,
+  useAvatar,
+  useDeleteMe,
+  useGoals,
   useLogin,
   useLogout,
-  useGoals,
+  usePassword,
+  useSession,
+  sessionKeys,
 } from "./composables/useSession";
 export type { CurrentUser } from "./composables/useSession";

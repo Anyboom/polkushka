@@ -23,6 +23,8 @@ export interface UserRow {
   name: string;
   username: string;
   email: string;
+  /** Аватарка (data-URL); отсутствует — инициал */
+  avatar?: string;
   /** мок: пароль в открытом виде, у сеемых пользователей отсутствует (любой) */
   password?: string;
   role: Role;

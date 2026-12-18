@@ -7,13 +7,29 @@ import { db, me, sessionUser } from "../data/state";
 import type { UserRow } from "../data/types";
 import { MEDIA_TYPE_KEYS, MEDIA_TYPES } from "@/common/constants/media";
 import { badRequest, forbidden, noContent, ok, readBody, unauthorized } from "./shared";
-import { GoalsSchema, LoginSchema, RegisterSchema, RenameMeSchema } from "./schemas";
+import {
+  AvatarSchema,
+  GoalsSchema,
+  LoginSchema,
+  PasswordSchema,
+  RegisterSchema,
+  RenameMeSchema,
+} from "./schemas";
 
-/** Полный payload текущего пользователя: id, имя, логин и эффективные цели */
+/** Полный payload текущего пользователя: id, имя, логин, email, аватар и цели */
 function mePayload(row: UserRow) {
   const goals =
     row.goals ?? Object.fromEntries(MEDIA_TYPE_KEYS.map((t) => [t, MEDIA_TYPES[t].goal]));
-  return { id: row.id, name: row.name, username: row.username, goals };
+  return {
+    id: row.id,
+    name: row.name,
+    username: row.username,
+    email: row.email,
+    avatar: row.avatar ?? null,
+    /** YYYY-MM-DD — формат дат «Полкушки» */
+    registered: row.registered.slice(0, 10),
+    goals,
+  };
 }
 
 export const sessionHandlers = [
@@ -28,6 +44,36 @@ export const sessionHandlers = [
     if (!result.ok) return badRequest(result.error);
     me().name = result.data.name;
     return ok(mePayload(me()));
+  }),
+
+  http.patch("*/api/me/password", async ({ request }) => {
+    const row = sessionUser();
+    if (!row) return unauthorized("Нет активной сессии");
+    const result = await readBody(request, PasswordSchema);
+    if (!result.ok) return badRequest(result.error);
+    // у сеяных пользователей пароль не задан — любой «текущий» проходит (демо)
+    if (row.password && row.password !== result.data.current)
+      return unauthorized("Текущий пароль неверен");
+    row.password = result.data.next;
+    return noContent();
+  }),
+
+  http.patch("*/api/me/avatar", async ({ request }) => {
+    const row = sessionUser();
+    if (!row) return unauthorized("Нет активной сессии");
+    const result = await readBody(request, AvatarSchema);
+    if (!result.ok) return badRequest(result.error);
+    if (result.data.avatar) row.avatar = result.data.avatar;
+    else delete row.avatar;
+    return ok(mePayload(row));
+  }),
+
+  http.delete("*/api/me", () => {
+    const row = sessionUser();
+    if (!row) return unauthorized("Нет активной сессии");
+    db().users = db().users.filter((u) => u.id !== row.id);
+    db().session = null;
+    return noContent();
   }),
 
   http.patch("*/api/me/goals", async ({ request }) => {

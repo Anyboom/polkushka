@@ -5,6 +5,7 @@ export const ROUTES = {
   STATS: "stats",
   FRIENDS: "friends",
   FRIEND: "friend",
+  PROFILE: "profile",
   SHARE: "share",
   PUBLIC: "public",
   ADMIN: "admin",

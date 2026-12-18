@@ -9,12 +9,22 @@ export interface CurrentUser {
   id: string;
   name: string;
   username: string;
+  email: string;
+  /** Аватарка (data-URL); null — показываем инициал */
+  avatar: string | null;
+  /** Дата регистрации (YYYY-MM-DD) */
+  registered: string;
   /** Цели года по типам (эффективные: с фолбэком на константы) */
   goals: Record<MediaType, number>;
 }
 
 interface UpdateMeDto {
   name?: string;
+}
+
+interface PasswordDto {
+  current: string;
+  next: string;
 }
 
 interface LoginDto {
@@ -51,6 +61,39 @@ export function useSession() {
   });
 
   return { user, isPending: query.isPending, rename };
+}
+
+/** Смена пароля: PATCH /me/password (сервер проверяет current), кэш не меняется */
+export function usePassword() {
+  return useMutation({
+    mutationFn: async (dto: PasswordDto) =>
+      http<void>("me/password", { method: "PATCH", body: dto }),
+  });
+}
+
+/** Аватарка: PATCH /me/avatar (data-URL или null — сбросить на инициал) */
+export function useAvatar() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (avatar: string | null) =>
+      http<CurrentUser>("me/avatar", { method: "PATCH", body: { avatar } }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(sessionKeys.me(), updated);
+    },
+  });
+}
+
+/** Удаление аккаунта: DELETE /me, успех чистит кэш (следующий /me вернёт 401) */
+export function useDeleteMe() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => http<void>("me", { method: "DELETE" }),
+    onSettled: () => {
+      queryClient.clear();
+    },
+  });
 }
 
 /** Цели года: PATCH /me/goals, успех обновляет текущего пользователя в кэше */

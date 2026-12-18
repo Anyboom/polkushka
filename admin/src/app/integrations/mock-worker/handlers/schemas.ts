@@ -47,6 +47,17 @@ export const RenameMeSchema = v.object({
   name: v.pipe(v.string(), v.minLength(1, "name не может быть пустым")),
 });
 
+/** PATCH /me/password */
+export const PasswordSchema = v.object({
+  current: v.pipe(v.string(), v.minLength(1, "Текущий пароль обязателен")),
+  next: v.pipe(v.string(), v.minLength(8, "Пароль — минимум 8 символов")),
+});
+
+/** PATCH /me/avatar — data-URL или null (сбросить на инициал) */
+export const AvatarSchema = v.object({
+  avatar: v.nullable(v.pipe(v.string(), v.maxLength(400_000, "Файл слишком большой"))),
+});
+
 /** Цели года: положительные целые по каждому типу */
 const GoalValue = v.pipe(
   v.number(),
