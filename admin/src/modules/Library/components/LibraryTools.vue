@@ -1,19 +1,22 @@
 <script setup lang="ts">
-/** Инструменты библиотеки: поиск (q через v-model наверх), статусы,
- *  Экспорт/Импорт JSON. Экспорт — текущий список из кэша; импорт —
- *  FileReader + POST каждого элемента (как в демо, но через API).
- *  Синхронизацию q с route.query.q (и топбаром) держит страница. */
-import { Button, UiSearch } from "@/modules/Ui";
+/** Инструменты библиотеки: поиск (q через v-model наверх), тумблер «только
+ *  избранное», статусы (slot), Экспорт/Импорт JSON. Экспорт — текущий список
+ *  из кэша; импорт — FileReader + POST каждого элемента (как в демо, но через
+ *  API). Синхронизацию q с route.query.q (и топбаром) держит страница. */
+import { Button, UiIcon, UiIconBtn, UiSearch } from "@/modules/Ui";
 
 import { isExportPayload } from "../api/libraryApi";
 import { useImportItems, useItems } from "../composables/useLibrary";
 
 defineProps<{
   q: string;
+  /** Только избранные (звёздочка в тулбаре) */
+  favOnly: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: "update:q", value: string): void;
+  (e: "update:favOnly", value: boolean): void;
 }>();
 
 function onQ(value: string | number) {
@@ -64,6 +67,15 @@ function onFileChange(e: Event) {
       class="w-[min(360px,100%)] max-phone:w-full"
       @update:model-value="onQ"
     />
+    <UiIconBtn
+      :active="favOnly"
+      :aria-pressed="favOnly"
+      aria-label="Только избранное"
+      title="Только избранное"
+      @click="emit('update:favOnly', !favOnly)"
+    >
+      <UiIcon :name="favOnly ? 'starFill' : 'star'" />
+    </UiIconBtn>
     <slot />
     <Button type="button" variant="ghost" class="ml-auto max-phone:hidden" @click="exportJson">
       Экспорт

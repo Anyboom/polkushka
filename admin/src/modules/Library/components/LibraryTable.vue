@@ -4,7 +4,7 @@
 import type { MediaItem } from "@/common/types/media";
 import { MEDIA_TYPES } from "@/common/constants/media";
 import { fInt, shortDate } from "@/common/utilities/format";
-import { UiCover, UiPill, UiProgress } from "@/modules/Ui";
+import { UiCover, UiIcon, UiIconBtn, UiPill, UiProgress } from "@/modules/Ui";
 
 import type { LibrarySort } from "../types/library.types";
 
@@ -15,6 +15,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: "open", id: string): void;
+  (e: "fav", id: string): void;
   (e: "sort", key: LibrarySort["key"]): void;
 }>();
 
@@ -116,9 +117,22 @@ function fracOf(i: MediaItem): number {
           <UiCover :item="i" size="s" />
         </td>
         <td :class="TD + ' max-phone:[grid-area:1/2]'">
-          <span class="grid min-w-0 gap-px">
-            <b class="truncate font-medium">{{ i.title }}</b>
-            <span class="truncate text-xs text-faint">{{ i.creator }} · {{ i.year || "" }}</span>
+          <span class="flex min-w-0 items-center gap-2">
+            <span class="grid min-w-0 gap-px">
+              <b class="truncate font-medium">{{ i.title }}</b>
+              <span class="truncate text-xs text-faint">{{ i.creator }} · {{ i.year || "" }}</span>
+            </span>
+            <UiIconBtn
+              class="ml-auto h-7 w-7 flex-none border-0 p-0"
+              :active="i.fav"
+              :aria-pressed="i.fav"
+              :aria-label="i.fav ? 'Убрать из избранного' : 'В избранное'"
+              :title="i.fav ? 'Убрать из избранного' : 'В избранное'"
+              @click.stop="emit('fav', i.id)"
+              @keydown.stop
+            >
+              <UiIcon :name="i.fav ? 'starFill' : 'star'" />
+            </UiIconBtn>
           </span>
         </td>
         <td :class="TD + ' max-phone:[grid-area:2/2] max-phone:justify-self-start'">

@@ -9,6 +9,7 @@ import type { LibrarySort, StatusFilter, TypeFilter } from "../types/library.typ
 export const useLibraryStore = defineStore("library", () => {
   const type = ref<TypeFilter>("all");
   const status = ref<StatusFilter>("all");
+  const favOnly = ref(false);
   const sort = ref<LibrarySort>({ key: "added", dir: -1 });
 
   function setType(next: TypeFilter) {
@@ -17,6 +18,10 @@ export const useLibraryStore = defineStore("library", () => {
 
   function setStatus(next: StatusFilter) {
     status.value = next;
+  }
+
+  function setFavOnly(next: boolean) {
+    favOnly.value = next;
   }
 
   /** Повторный клик по той же колонке разворачивает направление;
@@ -32,7 +37,8 @@ export const useLibraryStore = defineStore("library", () => {
   function reset() {
     type.value = "all";
     status.value = "all";
+    favOnly.value = false;
   }
 
-  return { type, status, sort, setType, setStatus, toggleSort, reset };
+  return { type, status, favOnly, sort, setType, setStatus, setFavOnly, toggleSort, reset };
 });

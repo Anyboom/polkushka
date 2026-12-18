@@ -99,7 +99,7 @@ export function useDeleteItem() {
  *  rating/progress/added — по dir; прогресс-ключ = total ? progress/total : -1. */
 export function applyLibraryFilters(
   list: MediaItem[],
-  filters: Pick<LibraryFilters, "type" | "status">,
+  filters: Pick<LibraryFilters, "type" | "status" | "favOnly">,
   sort: LibrarySort,
   q: string,
 ): MediaItem[] {
@@ -108,6 +108,7 @@ export function applyLibraryFilters(
     (i) =>
       (filters.type === "all" || i.type === filters.type) &&
       (filters.status === "all" || i.status === filters.status) &&
+      (!filters.favOnly || i.fav) &&
       (!query || `${i.title} ${i.creator} ${i.genre}`.toLowerCase().includes(query)),
   );
   const valueOf = (i: MediaItem) =>
@@ -131,7 +132,7 @@ export function applyLibraryFilters(
  *  Все входы — MaybeRefOrGetter, страницы передают computed/геттеры. */
 export function useFilteredItems(
   items: MaybeRefOrGetter<MediaItem[]>,
-  filters: MaybeRefOrGetter<Pick<LibraryFilters, "type" | "status">>,
+  filters: MaybeRefOrGetter<Pick<LibraryFilters, "type" | "status" | "favOnly">>,
   sort: MaybeRefOrGetter<LibrarySort>,
   q: MaybeRefOrGetter<string>,
 ): Ref<MediaItem[]> {

@@ -14,7 +14,7 @@ import LibraryTable from "../components/LibraryTable.vue";
 import LibraryTools from "../components/LibraryTools.vue";
 import StatusSegmented from "../components/StatusSegmented.vue";
 import AddItemSheet from "../components/AddItemSheet.vue";
-import { useFilteredItems, useItems } from "../composables/useLibrary";
+import { useFilteredItems, useItems, useUpdateItem } from "../composables/useLibrary";
 import { useMediaStats } from "../composables/useMediaStats";
 import { useLibraryStore } from "../store/libraryStore";
 import { SORT_LABELS } from "../types/library.types";
@@ -36,12 +36,19 @@ function setQ(next: string) {
 
 const filtered = useFilteredItems(
   items,
-  computed(() => ({ type: store.type, status: store.status })),
+  computed(() => ({ type: store.type, status: store.status, favOnly: store.favOnly })),
   computed(() => store.sort),
   q,
 );
 
 const addOpen = ref(false);
+
+/** Тоггл избранного прямо из таблицы (клик по звёздочке в строке) */
+const updateItem = useUpdateItem();
+function onFav(id: string) {
+  const item = items.value.find((i) => i.id === id);
+  if (item) void updateItem.mutateAsync({ id, dto: { fav: !item.fav } });
+}
 
 function openItem(id: string) {
   void router.push({ name: ROUTES.ITEM, params: { id } });
@@ -58,9 +65,10 @@ function resetFilters() {
 
 const panelTitle = computed(() => {
   const typeTitle = store.type === "all" ? "Все типы" : MEDIA_TYPES[store.type].many;
-  return store.status !== "all"
-    ? `${typeTitle} · ${ITEM_STATUS[store.status].label.toLowerCase()}`
-    : typeTitle;
+  const statusPart =
+    store.status !== "all" ? ` · ${ITEM_STATUS[store.status].label.toLowerCase()}` : "";
+  const favPart = store.favOnly ? " · избранное" : "";
+  return `${typeTitle}${statusPart}${favPart}`;
 });
 
 const sortLine = computed(() => SORT_LABELS[store.sort.key]);
@@ -77,7 +85,12 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
 
   <CountCards :counts="stats.counts" :type="store.type" @select="store.setType" />
 
-  <LibraryTools :q="q" @update:q="setQ">
+  <LibraryTools
+    :q="q"
+    :fav-only="store.favOnly"
+    @update:q="setQ"
+    @update:fav-only="store.setFavOnly"
+  >
     <StatusSegmented
       :status="store.status"
       :all-count="stats.counts.all"
@@ -95,6 +108,7 @@ const sortLine = computed(() => SORT_LABELS[store.sort.key]);
       :items="filtered"
       :sort="store.sort"
       @open="openItem"
+      @fav="onFav"
       @sort="onSort"
     />
     <div v-if="filtered.length" class="num px-2 pt-2.5 text-sm text-faint">

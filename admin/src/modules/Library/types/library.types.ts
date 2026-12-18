@@ -12,6 +12,8 @@ export type StatusFilter = ItemStatus | "all";
 export interface LibraryFilters {
   type: TypeFilter;
   status: StatusFilter;
+  /** Только избранные (fav: true) */
+  favOnly: boolean;
   q: string;
 }
 
